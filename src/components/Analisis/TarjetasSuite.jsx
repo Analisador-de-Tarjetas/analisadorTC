@@ -689,6 +689,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
           ))}
           {' '}entre {tarjetas.length} {tarjetas.length === 1 ? 'tarjeta' : 'tarjetas'}.
         </p>
+        {/* el resumen ejecutivo de TODAS va acá, en la lista; la vista de una tarjeta trae el suyo */}
         {tarjetas.map(t => {
           const n = numerosDeCard(t)
           const mo = t.moneda
@@ -729,17 +730,21 @@ export default function TarjetasSuite({ onVerAnalisis }) {
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2 p-4" data-acciones-simple>
+              <div className="grid grid-cols-2 gap-2 p-4" data-acciones-simple>
                 <button onClick={() => setRegistrando({ tarjeta: t })} data-cargar-gasto
                         className="py-2 rounded-xl bg-brand-50 text-brand-700 text-aux font-semibold hover:bg-brand-100">➕ Cargar</button>
                 <button onClick={() => setLeyendoResumen(t)} data-importar-resumen
                         className="py-2 rounded-xl bg-gray-100 text-gray-700 text-aux font-semibold hover:bg-gray-200">📥 Importar</button>
-                <button onClick={() => setPagando({ ...t, mesInicial: n.mesRes })} data-pagar-simple
-                        className="py-2 rounded-xl bg-emerald-50 text-emerald-700 text-aux font-semibold hover:bg-emerald-100">💰 Pagar</button>
               </div>
             </div>
           )
         })}
+        {tarjetas.length > 1 && (
+          <button type="button" onClick={() => setEjecutivoDe(tarjetas.map(t => t.id))} data-abrir-ejecutivo-tarjetas
+                  className="w-full py-2 rounded-xl text-aux font-semibold bg-white border border-brand-200 text-brand-700 hover:bg-brand-50">
+            🧠 Resumen ejecutivo de todas las tarjetas
+          </button>
+        )}
       </div>
     )
   })()
@@ -755,7 +760,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
                 className="py-2 text-aux font-semibold text-brand-700 hover:text-brand-800">← Todas las tarjetas</button>
       )}
       {/* v2.254.0: salud del endeudamiento, arriba de todo */}
-      {detalleDe && endeudamiento.pct !== undefined && (
+      {false && endeudamiento.pct !== undefined && (   // Analisador: fuera, con el Total general
         <BarraEndeudamiento datos={endeudamiento} fmt={fmt} />
       )}
 
@@ -768,7 +773,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
       {(() => {
         const conDatos = tarjetas.filter(t => (dataPorTarjeta[t.id]?.totalEsteMes || 0) > 0
                                            || (dataPorTarjeta[t.id]?.totalProxMes || 0) > 0)
-        if (conDatos.length === 0 || !detalleDe) return null   // Analisador: solo en la vista completa
+        if (conDatos.length === 0 || true) return null   // Analisador: el Total general no va (la lista simple ya dice cuánto pagás)
         const monedas = [...new Set(conDatos.map(t => t.moneda || 'ARS'))]
         const totalMes = conDatos.reduce((s, t) => s + (dataPorTarjeta[t.id]?.totalEsteMes || 0), 0)
         const dg = desgloseResumen(conDatos.flatMap(t => dataPorTarjeta[t.id]?.cuotasEsteMes || []))
@@ -1146,7 +1151,8 @@ export default function TarjetasSuite({ onVerAnalisis }) {
                       en cada tarjeta era ruido */}
                   <p className="text-titulo font-bold truncate">{t.icono || '💳'} {t.nombre}</p>
                   <p className="text-aux opacity-70">
-                    {dueno ? dueno.nombre : 'Tarjeta de crédito'}
+                    {/* Analisador: banco y dígitos (acá el dueño sos siempre vos) */}
+                    {[t.banco, t.ultimosDigitos ? `•••• ${t.ultimosDigitos}` : null].filter(Boolean).join(' · ') || 'Tarjeta de crédito'}
                     {t.moneda && t.moneda !== 'ARS' && ` · ${t.moneda}`}
                   </p>
                 </div>
@@ -1182,23 +1188,13 @@ export default function TarjetasSuite({ onVerAnalisis }) {
                 {/* ⚠️ v2.700.0: esto NO cierra el ciclo — el ciclo se cierra solo
                     por la fecha (la línea de abajo lo dice). Es tu nota de
                     "ya lo revisé": por eso ya no dice "Cerrar". */}
-                <button onClick={() => toggleResumenCerrado(t, mesRes)}
-                        title={cerradoAhora
-                          ? 'Lo marcaste como revisado — tocá para desmarcarlo'
-                          : 'Marcar que ya revisaste este resumen. No cambia en qué resumen cae ninguna compra: eso lo decide la fecha'}
-                        className={`px-2 py-2 rounded-lg text-aux font-bold whitespace-nowrap flex-shrink-0 transition-colors ${
-                          cerradoAhora
-                            ? 'bg-emerald-400 text-emerald-950 hover:bg-emerald-300'
-                            : 'bg-white/20 hover:bg-white/30'
-                        }`}>
-                  {cerradoAhora ? '✔️ Revisado' : '☑️ Marcar revisado'}
-                </button>
+                {/* Analisador: card completa más liviana (sin pagos, sin "revisado"): sin ☑️ Marcar revisado */}
               </div>
               {/* v2.700.0: el cierre, automático y dicho en voz alta. "Me puedo
                   olvidar de cerrarlo y cargar un movimiento el día posterior":
                   no hace falta tocar nada — una compra con fecha después del
                   cierre va sola al resumen siguiente. */}
-              {fRes?.cierre && (
+              {false && fRes?.cierre && (   // Analisador: el cierre ya figura en la línea de arriba
                 <p className="text-nota opacity-80 mt-1">
                   {yaCerro
                     ? <>✅ Cerró solo el {fmtDia(fRes.cierre)} · lo que cargues con fecha posterior va al resumen de <span className="capitalize">{mesLabel(mesProx)}</span></>
@@ -1349,17 +1345,10 @@ export default function TarjetasSuite({ onVerAnalisis }) {
                 </button>
                 {/* Pagar y Más, al costado del monto */}
                 <div className="flex flex-col gap-1.5 w-[68px] sm:w-24 flex-shrink-0">
-                  <button onClick={() => setPagando({ ...t, mesInicial: mesRes })}
-                          disabled={extrayendo === t.id}
-                          title="Registrar el pago de este resumen"
-                          className={`flex-1 rounded-xl text-aux font-semibold leading-tight transition-colors ${
-                            extrayendo === t.id ? 'bg-white/40 animate-pulse' : 'bg-emerald-500/90 hover:bg-emerald-500'
-                          }`}>
-                    {extrayendo === t.id ? '🤖' : <>💰<br />Pagar</>}
-                  </button>
+                  {/* Analisador: sin 💰 Pagar (los pagos no se registran en esta app) */}
                   {/* v2.236.0: el resto de las acciones vive acá adentro */}
                   <button onClick={() => setMenuTarjeta(t)}
-                          className="py-2 bg-white/15 hover:bg-white/25 rounded-xl text-aux font-semibold transition-colors"
+                          className="flex-1 py-2 bg-white/15 hover:bg-white/25 rounded-xl text-aux font-semibold transition-colors"
                           title="Más acciones: histórico, refinanciaciones, cierres y topes">
                     ⋯ Más
                   </button>
@@ -1655,13 +1644,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
               configurar, acciones —, en dos columnas cuando hay ancho. */}
           <div className="grid gap-4 sm:grid-cols-2">
           {[
-            { grupo: '💰 Pagos', items: [
-              { icono: '💰', label: 'Pagar el resumen',
-                ayuda: 'Registrar el pago del resumen de este mes',
-                accion: () => setPagando({ ...menuTarjeta, mesInicial: hoyMes() }) },
-              { icono: '🧾', label: 'Pagos del resumen',
-                ayuda: 'Los pagos que registraste a esta tarjeta',
-                accion: () => setVerPagos(menuTarjeta) },
+            { grupo: '🏦 Mínimo y tasas', items: [   // Analisador: sin Pagar ni Pagos del resumen
               { icono: '🏦', label: 'Pago mínimo y tasas',
                 ayuda: 'El mínimo que pide el banco y qué te sale financiar el resto',
                 accion: () => setMinimando(menuTarjeta) },

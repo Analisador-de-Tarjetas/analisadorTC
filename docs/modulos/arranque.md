@@ -69,5 +69,9 @@ anual, grupos de tarjetas.
   offCard = 0: dataPorTarjeta, saldoDeTarjeta, deudaPorCuotas, estadoDelResumen, aPagarDelProximo).
   `detalleDe` = id → la vista del Gestor de ESA tarjeta (gruposPorBanco filtrado, sin la ficha del
   banco) + Total general y barra de endeudamiento. Los modales se montan igual en las dos vistas.
+- Card completa más liviana (v0.8.1): sin Total general, barra de endeudamiento ni "Resumen ejecutivo
+  de todas" en la vista de una tarjeta (este último, al pie de `listaSimple`); cabecera con banco ·
+  dígitos; sin ☑️ Marcar revisado, sin la nota "Cerró solo", sin 💰 Pagar (card, lista y ⋯ Más).
+  ⚠️ Sin pagos registrados, `aPagarDelProximo` suma el resumen en curso impago como arrastre.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

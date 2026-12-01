@@ -5,6 +5,16 @@
 
 export const CHANGELOG = [
   {
+    version: '0.8.1',
+    fecha: '2026-12-01',
+    titulo: '✂️ La vista de una tarjeta, más liviana',
+    cambios: [
+      { tipo: 'mejora', texto: '✂️ Al abrir una tarjeta ya no aparecen el Total general ni el Resumen ejecutivo de todas las tarjetas: es la vista de UNA tarjeta. El resumen de todas quedó al pie de la lista.' },
+      { tipo: 'mejora', texto: '💳 Arriba de la tarjeta dice el banco y los últimos 4 dígitos (antes, tu mail). Se fueron "Marcar revisado" y la línea de "Cerró solo el…".' },
+      { tipo: 'mejora', texto: '💰 Sin botón de Pagar, ni en la lista ni en la tarjeta, ni "Pagar el resumen" en ⋯ Más.' },
+    ],
+  },
+  {
     version: '0.8.0',
     fecha: '2026-12-01',
     titulo: '💳 Tarjetas, más simple',
