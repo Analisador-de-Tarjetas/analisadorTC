@@ -9,6 +9,7 @@ import { CuentasProvider }    from './context/CuentasContext'
 import { ServiciosProvider }  from './context/ServiciosContext'
 import { CierresProvider }    from './context/CierresContext'
 import { EventosProvider }    from './context/EventosContext'
+import { DeudasProvider }     from './context/DeudasContext'
 import Dialogos from './components/UI/Dialogos'
 import App from './App'
 import './index.css'
@@ -25,10 +26,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <CuentasProvider>
                 <ServiciosProvider>
                   <CierresProvider>
+                    <DeudasProvider>
                     <EventosProvider>
                       <Dialogos />
                       <App />
                     </EventosProvider>
+                    </DeudasProvider>
                   </CierresProvider>
                 </ServiciosProvider>
               </CuentasProvider>

@@ -5,6 +5,19 @@
 
 export const CHANGELOG = [
   {
+    version: '0.7.0',
+    fecha: '2026-12-01',
+    titulo: '🧠 Decidir · 🧾 Movimientos · 📊 Estado · 🛒 1 pago',
+    cambios: [
+      { tipo: 'feat', texto: '🧭 Arriba hay una barra con las secciones de Tarjeta del Gestor: 🧠 Decidir, 💳 Tarjetas, 🧾 Movim., 📊 Estado y 🛒 1 pago. Se acuerda de la última que usaste.' },
+      { tipo: 'feat', texto: '🧠 Decidir: simulá una compra antes de hacerla (en cuántas cuotas, con qué tarjeta, cuánto te cambia cada mes). Nada se guarda hasta que la registres.' },
+      { tipo: 'feat', texto: '🧾 Movimientos: todos los gastos de tus tarjetas, con filtros, por mes, en tiles o en tabla.' },
+      { tipo: 'feat', texto: '📊 Estado: cuánto vence este mes, cuánto debés en cuotas, qué se libera cuando terminan los planes, el consumo y los vencimientos.' },
+      { tipo: 'feat', texto: '🛒 1 pago: en qué gastás en un pago, cómo viene mes a mes y los topes.' },
+      { tipo: 'mejora', texto: '👁️ "Esconder montos" en Tarjetas, para cuando alguien mira la pantalla.' },
+    ],
+  },
+  {
     version: '0.6.1',
     fecha: '2026-12-01',
     titulo: '✂️ Cargar un gasto, más corto',

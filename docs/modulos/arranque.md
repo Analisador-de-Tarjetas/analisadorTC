@@ -59,5 +59,8 @@ anual, grupos de tarjetas.
 - `Analisis/ModalesGasto.jsx` → `ModalGastoTarjeta`: `CARGA_SIMPLE` esconde finalidad, ocasión, evento,
   recurrencia, ¿de quién es?, ¿quién es? (agenda), servicio y dividir en categorías. Lo no preguntado
   no se guarda. Las categorías se ven en Total general → ver detalle → un bloque → "Por categoría".
+- Secciones de 💳 Tarjeta del Gestor (`AnalisisPage`) en `paginas/Inicio.jsx`: 🧠 Decidir, 💳 Tarjetas,
+  🧾 Movim., 📊 Estado, 🛒 1 pago (sin 🤖 Analizar, que era IA). `DeudasProvider` sumado en `main.jsx`.
+  `MovimientosTarjeta`: sin el enlace "💰 Generales →" (no hay movimientos de cuentas).
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.
