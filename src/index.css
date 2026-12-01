@@ -1,3 +1,174 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    /* v2.783.0: `clip`, no `hidden`. Con `hidden` en html Y body, el body pasa
+       a ser un contenedor de scroll que nunca scrollea, y todo `sticky` (el
+       header, el total del súper) se pega a él y se va con la página. `clip`
+       corta igual lo que sobra a los costados sin crear ese contenedor.
+       El `hidden` de antes queda de respaldo para navegadores sin `clip`. */
+    overflow-x: hidden;
+    overflow-x: clip;
+    /* v2.447.0: que el navegador no agrande el texto por su cuenta. Android
+       tiene un "inflado automático" para páginas que no están pensadas para
+       celular; con el viewport bien puesto no debería activarse, pero decirlo
+       explícitamente cuesta una línea y saca la duda. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  /* Fix mobile: si un input tiene letra < 16px, Android/iOS hacen zoom
+     automático al tocarlo y la pantalla queda "achicada". Forzamos 16px
+     en pantallas chicas para que el navegador nunca haga ese zoom. */
+  @media (max-width: 640px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+    /* v2.876.0: el zoom solo lo dispara una letra MENOR a 16px. El campo del
+       odómetro es el dato principal de su pantalla y va más grande: la regla
+       de arriba lo achicaba a 16px en el teléfono, que es donde más se usa. */
+    input.input-grande {
+      font-size: 1.875rem !important;
+    }
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400;
+  }
+}
+
+@layer components {
+  /* v2.130.0: barra de scroll bien visible para listas largas (movimientos).
+     La global es de 6px y casi no se ve; acá queremos que se note que hay más
+     abajo y se pueda arrastrar cómodo. */
+  .scroll-lista::-webkit-scrollbar {
+    width: 10px;
+  }
+  .scroll-lista::-webkit-scrollbar-track {
+    @apply bg-gray-100 rounded-full;
+  }
+  .scroll-lista::-webkit-scrollbar-thumb {
+    @apply bg-gray-400 rounded-full;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .scroll-lista::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-500;
+    background-clip: content-box;
+  }
+  /* Firefox */
+  .scroll-lista {
+    scrollbar-width: thin;
+    scrollbar-color: #9ca3af #f3f4f6;
+  }
+
+  /* v2.227.0: tiras horizontales que se arrastran con el dedo (la barrita de
+     días del cierre). Acá la barra de scroll estorba: es gris clara sobre un
+     fondo oscuro y roba alto. */
+  .scroll-tira::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-tira {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 
+           text-white text-cuerpo font-medium rounded-lg transition-colors 
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-gray-50
+           text-gray-700 text-cuerpo font-medium rounded-lg border border-gray-200 
+           transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700
+           text-white text-cuerpo font-medium rounded-lg transition-colors
+           focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2;
+  }
+
+  .input {
+    @apply w-full px-3 py-2.5 bg-white border border-gray-200 rounded-lg text-cuerpo
+           text-gray-900 placeholder-gray-400
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent
+           transition-shadow;
+  }
+
+  .label {
+    @apply block text-aux font-medium text-gray-700 mb-1;
+  }
+
+  .card {
+    @apply bg-white rounded-xl border border-gray-100 shadow-sm;
+  }
+
+  /* v2.347.0: área de toque sin cambiar el tamaño visible.
+     Los botones chicos pasaron de 27 a 35px de alto subiéndoles el padding,
+     pero la recomendación es 44 y llegar ahí con padding en TODOS los chips
+     dejaría las pantallas densas infumables. Para los casos donde el botón
+     está solo y tiene aire alrededor —los íconos sueltos de una fila, la ✕ de
+     un modal— esta clase agranda solo la zona sensible al dedo: el botón se
+     sigue viendo igual y se toca 10px más arriba y más abajo.
+     OJO: no usarla en chips pegados uno arriba del otro; ahí las zonas se
+     pisarían y tocarías el de al lado. */
+  .toque {
+    position: relative;
+  }
+  .toque::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10px;
+    bottom: -10px;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-nota font-medium;
+  }
+}
+
+/* Animación del dropzone */
+.dropzone-active {
+  background: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.05) 0%,
+    rgba(139, 92, 246, 0.08) 100%
+  );
+}

@@ -1,8 +1,41 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import './index.css';
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import { AuthProvider }       from './context/AuthContext'
+import { HogarProvider }      from './context/HogarContext'
+import { CategoriasProvider } from './context/CategoriasContext'
+import { DirectorioProvider } from './context/DirectorioContext'
+import { CuentasProvider }    from './context/CuentasContext'
+import { ServiciosProvider }  from './context/ServiciosContext'
+import { CierresProvider }    from './context/CierresContext'
+import { EventosProvider }    from './context/EventosContext'
+import Dialogos from './components/UI/Dialogos'
+import App from './App'
+import './index.css'
 
+// Mismo árbol de proveedores que el Gestor de Hogar (Directorio ENVUELVE a Categorías).
+// El "hogar" de cada usuario es él solo: hogares/{uid} (ver hogarService.obtenerHogarDelUsuario).
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode><App /></React.StrictMode>,
-);
+  <React.StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <HogarProvider>
+          <DirectorioProvider>
+            <CategoriasProvider>
+              <CuentasProvider>
+                <ServiciosProvider>
+                  <CierresProvider>
+                    <EventosProvider>
+                      <Dialogos />
+                      <App />
+                    </EventosProvider>
+                  </CierresProvider>
+                </ServiciosProvider>
+              </CuentasProvider>
+            </CategoriasProvider>
+          </DirectorioProvider>
+        </HogarProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  </React.StrictMode>,
+)

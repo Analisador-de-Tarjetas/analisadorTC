@@ -17,15 +17,27 @@ proyecto `analisadordetarjetas-d84ca`), deploy en Vercel con autodeploy en cada 
 - Los tests corren en hora de Argentina: `vitest.config.js` PISA la zona (Vercel trae TZ=UTC).
   Tests de cálculo en `src/**/__tests__/*.test.js`.
 - Fechas `YYYY-MM-DD` se parsean SIEMPRE como hora local; claves de mes `YYYY-MM`.
-- La capa de cálculo (`src/utils/`, `src/data/`) viene TAL CUAL del Gestor de Hogar
-  (`alvarogrignola27/control-gastos`, commit 6816f3d). Detalle en `docs/modulos/tarjetas.md`.
+- El código (`src/utils/`, `src/data/`, `src/components/`, `src/context/`, `src/services/`) viene
+  TAL CUAL del Gestor de Hogar (repo privado `control-gastos`, commit 6816f3d). Detalle en
+  `docs/modulos/tarjetas.md`. Cambios propios de esta app: marcarlos con un comentario
+  `// Analisador:` y anotarlos en `docs/modulos/arranque.md`.
+- **Cada usuario es su propio "hogar" de una persona: `hogares/{uid}`**, y todo doc lleva
+  `hogarId == uid` (`obtenerHogarDelUsuario` en `services/hogarService.js` lo crea la primera vez).
+  Así la capa del Gestor queda igual. Nada de invitar miembros ni compartir hogares.
+- **Sin IA**: nada que llame a `/api/extract` (`utils/apiIA.js`). Si una pantalla copiada lo
+  ofrece, se saca la opción.
+- **El repo es PÚBLICO**: nada de nombres, mails ni datos reales en código, comentarios ni tests.
 - Cada número sale de UNA función de `src/utils/`; las pantallas no calculan.
 - Probar la ACCIÓN, no el botón: montar la pantalla real y mirar qué se escribió.
-- Firestore: todo doc lleva `uid`. Reglas: leer/borrar mira el uid de ANTES, crear el de DESPUÉS,
-  editar los DOS. Colección nueva ⇒ sumarla a `firestore.rules` y a `tests/reglas/reglas.test.js`.
-- Lecturas SOLO con `escucharMios()` (`src/servicios/escuchar.js`: onSnapshot filtrado por uid,
-  caché persistente, fusible de lecturas). NUNCA `getDocs` de colecciones en pantallas ni
-  relecturas en `focus`/`visibilitychange`.
+- Reglas: `esMio(hogarId)` = Google verificado + `hogarId == request.auth.uid`. Leer/borrar mira
+  el de ANTES, crear el de DESPUÉS, editar los DOS. Colección nueva ⇒ sumarla a
+  `esColeccionDelUsuario()` en `firestore.rules` y a `tests/reglas/reglas.test.js`.
+- Lecturas como en el Gestor: escuchas con `onSnapshot` en los contextos (`services/escucha.js`,
+  caché persistente, fusible `utils/fusibleLecturas.js`). NUNCA `getDocs` de colecciones en
+  pantallas ni relecturas en `focus`/`visibilitychange`.
+- Probar en la app real: `VITE_EMULADOR=1 npx vite` + `npx firebase emulators:start --only
+  auth,firestore --project demo-analisador`; en la consola, `__entrarDePrueba('a@gmail.com')`
+  entra sin ventana de Google. Ese gancho no existe en el build de producción.
 - Rutas con `React.lazy`. Tipografía de 4 escalones: `text-nota/aux/cuerpo/titulo`.
   Botones `py-2` mínimo. Un rol = un color.
 - Cada cambio visible: subir versión en `package.json` y `src/version.js` y sumar la novedad.

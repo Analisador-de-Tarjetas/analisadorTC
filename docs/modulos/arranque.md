@@ -24,5 +24,21 @@ anual, grupos de tarjetas.
 1. ✅ Esqueleto: login Google, reglas por uid probadas, privacidad/condiciones, v0.1.0.
 2. ✅ Capa de cálculo del Gestor copiada tal cual (60 módulos + 29 archivos de tests, 503 pruebas).
    No toca Firestore: el paso de `hogarId` a `uid` se hace al traer las pantallas.
-3. Pantallas.
+3. Pantallas, por partes:
+   - ✅ a) Pantalla de Tarjetas del Gestor (`TarjetasSuite` y todo lo que importa, ~300 archivos)
+     + alta de tarjeta (`ModalEditarCuenta` con `tipoInicial="tarjeta_credito"`) + carga de
+     compras en 1 pago y en cuotas (`ModalGastoTarjeta`). v0.3.0.
+   - b) Vistas Por resumen / Compras del mes / Próximos / Todos (vienen con la suite: revisar).
+   - c) Pagos del resumen y dólares.
+   - d) Importar resumen con conciliación + lector por banco.
+   - e) Resumen ejecutivo con PDF.
+
+## Cambios respecto del Gestor (`// Analisador:`)
+- `firebase.js`: config de este proyecto + modo emulador (`VITE_EMULADOR`).
+- `config/acceso.js`: sin lista de mails (entra cualquier Google verificado).
+- `services/hogarService.js` → `obtenerHogarDelUsuario`: hogar = `hogares/{uid}`, se crea solo.
+- `TarjetasSuite.jsx`: sin "📸 Subir comprobante" (IA); "Cargar un gasto acá" abre la carga a mano.
+- `ModalEditarCuenta.jsx`: prop `tipoInicial`.
+- `firestore.rules`: reescritas para hogar = uid (sin `get()`/`exists()`: más baratas).
+- Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

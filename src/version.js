@@ -1,7 +1,16 @@
 // Subir la versión acá y en package.json en cada cambio visible, y sumar la novedad arriba.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const NOVEDADES = [
+  {
+    version: '0.3.0',
+    fecha: '2026-12-01',
+    cambios: [
+      '💳 Llegó la pantalla de Tarjetas: la misma del Gestor.',
+      '➕ Nueva tarjeta: nombre, banco, límite, día de cierre y de vencimiento.',
+      '🛒 Cargar compras en 1 pago o en cuotas (··· Más → Cargar un gasto acá).',
+    ],
+  },
   {
     version: '0.2.0',
     fecha: '2026-12-01',

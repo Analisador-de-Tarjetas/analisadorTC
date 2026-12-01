@@ -20,10 +20,10 @@ const TARJETA = { id: 't1', nombre: 'NARANJA COMUN', tipo: 'tarjeta_credito',
 
 describe('la marca', () => {
   it('reconoce la compra de otro y de quién es', () => {
-    const c = compra({ de_tercero: true, tercero: 'Romina' })
+    const c = compra({ de_tercero: true, tercero: 'Beatriz' })
     expect(esDeTercero(c)).toBe(true)
-    expect(terceroDe(c)).toBe('Romina')
-    expect(labelTercero(c)).toBe('De Romina')
+    expect(terceroDe(c)).toBe('Beatriz')
+    expect(labelTercero(c)).toBe('De Beatriz')
   })
 
   it('sin nombre también vale: lo importante es que no es tuya', () => {
@@ -46,7 +46,7 @@ describe('sale del GASTO', () => {
   })
 
   it('el desglose la deja afuera y dice por qué', () => {
-    const d = desglosarGasto([compra(), compra({ id: 'g2', de_tercero: true, tercero: 'Romina' })])
+    const d = desglosarGasto([compra(), compra({ id: 'g2', de_tercero: true, tercero: 'Beatriz' })])
     expect(d.gasto).toBe(700000)
     // en su propio balde: no mezclado con las internas (recargas, ajustes)
     expect(d.terceros).toBe(700000)
@@ -55,13 +55,13 @@ describe('sale del GASTO', () => {
   })
 
   it('y el motivo se puede explicar en pantalla', () => {
-    expect(motivoExcluido(compra({ de_tercero: true, tercero: 'Romina' })).corto).toBe('De Romina')
+    expect(motivoExcluido(compra({ de_tercero: true, tercero: 'Beatriz' })).corto).toBe('De Beatriz')
   })
 
   // ⚠️ Si no, el hogar cierra el mes ganando una cocina.
   it('la devolución tampoco es plata que ganaste', () => {
     const vuelta = { id: 'i1', tipo: 'transferencia_recibida', monto: 700000,
-                     fecha: '2026-09-20', de_tercero: true, tercero: 'Romina' }
+                     fecha: '2026-09-20', de_tercero: true, tercero: 'Beatriz' }
     expect(esIngresoReal(vuelta)).toBe(false)
     expect(esIngresoReal({ ...vuelta, de_tercero: false })).toBe(true)
   })
@@ -96,14 +96,14 @@ describe('NO sale de la tarjeta', () => {
 describe('repartoDeTerceros', () => {
   it('agrupa por persona, de mayor a menor', () => {
     const r = repartoDeTerceros([
-      compra({ de_tercero: true, tercero: 'Romina', monto: 100000 }),
+      compra({ de_tercero: true, tercero: 'Beatriz', monto: 100000 }),
       compra({ id: 'g2', de_tercero: true, tercero: 'Juan', monto: 700000 }),
-      compra({ id: 'g3', de_tercero: true, tercero: 'Romina', monto: 50000 }),
+      compra({ id: 'g3', de_tercero: true, tercero: 'Beatriz', monto: 50000 }),
       compra({ id: 'g4', monto: 999 }),   // tuya: no entra
     ])
     expect(r.total).toBe(850000)
     expect(r.cantidad).toBe(3)
-    expect(r.porPersona.map(p => [p.nombre, p.total])).toEqual([['Juan', 700000], ['Romina', 150000]])
+    expect(r.porPersona.map(p => [p.nombre, p.total])).toEqual([['Juan', 700000], ['Beatriz', 150000]])
   })
 
   it('sirve igual para cuotas, diciéndole de dónde sacar el importe', () => {

@@ -280,9 +280,9 @@ export function camposAlCambiarCuenta(comp, cuentaNueva, cuentaVieja, lado = 'or
   const dv = String(duenoViejo || '').trim()
   // ⚠️ v2.661.0: TAMBIÉN CUENTA EL NOMBRE DEL DUEÑO.
   //
-  // "Transferí desde el efectivo a ASTROPAY, pero iba al de Romina. Lo
+  // "Transferí desde el efectivo a ASTROPAY, pero iba al de Beatriz. Lo
   // modifico, el saldo se modifica, pero lo que graba no: sigue diciendo que
-  // fue transferido a Alvaro."
+  // fue transferido a Ana."
   //
   // En una transferencia interna `ModalTransferir` NO escribe el nombre de la
   // cuenta: escribe el del TITULAR (`propietarioDestino.nombre`). Así que al
@@ -360,7 +360,7 @@ export const ladoDeLaContraparte = (tipo) =>
  *
  * Lo que sí hay que limpiar es el NOMBRE que la app había puesto sola desde esa
  * cuenta: un movimiento que salió para Mamá no puede quedar con "Brubank
- * (ALVARO)" de receptor. Un nombre escrito a mano se respeta — misma convención
+ * (ANA)" de receptor. Un nombre escrito a mano se respeta — misma convención
  * que `camposAlCambiarCuenta`.
  *
  * @param cuentaQueSeSaca  la cuenta que estaba de contraparte (para saber si el

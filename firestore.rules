@@ -1,28 +1,69 @@
 rules_version = '2';
-// Cada documento lleva `uid` y solo su dueño lo lee o escribe.
-// Al editar se mira el uid de ANTES (resource) y el de DESPUÉS (request.resource):
-// así nadie puede "adueñarse" de un doc ajeno ni regalar el suyo a otro.
+// Analisador de Tarjetas.
+//
+// El código viene del Gestor de Hogar, que guarda todo con `hogarId`. Acá cada
+// usuario es su propio hogar de una persona: hogares/{uid}, y todo doc lleva
+// `hogarId == uid`. Por eso las reglas no necesitan leer el hogar (get/exists):
+// alcanza con comparar el hogarId del doc con el uid de quien pide.
+//
+// Lección del Gestor (v2.683.0): al editar se mira el hogarId de ANTES y el de
+// DESPUÉS. Mirando solo el de antes, se podía mandar un doc a otro usuario.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Un mail solo vale si lo firmó Google.
     function mailDeGoogle() {
       return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.firebase.sign_in_provider == 'google.com';
+             && request.auth.token.email_verified == true
+             && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
-    function esMioAntes() { return resource.data.uid == request.auth.uid; }
-    function esMioDespues() { return request.resource.data.uid == request.auth.uid; }
+    function esMio(hogarId) {
+      return mailDeGoogle() && hogarId == request.auth.uid;
+    }
 
-    // Colecciones de datos del usuario. Para sumar una, agregala a la lista
-    // y a tests/reglas/reglas.test.js.
-    match /{coleccion}/{id} {
-      allow read: if coleccion in ['tarjetas', 'gastos', 'pagos', 'resumenes']
-        && mailDeGoogle() && esMioAntes();
-      allow create: if coleccion in ['tarjetas', 'gastos', 'pagos', 'resumenes']
-        && mailDeGoogle() && esMioDespues();
-      allow update: if coleccion in ['tarjetas', 'gastos', 'pagos', 'resumenes']
-        && mailDeGoogle() && esMioAntes() && esMioDespues();
-      allow delete: if coleccion in ['tarjetas', 'gastos', 'pagos', 'resumenes']
-        && mailDeGoogle() && esMioAntes();
+    // ── El "hogar" de cada usuario (sus preferencias de la suite) ─────────
+    match /hogares/{hogarId} {
+      allow read, delete: if esMio(hogarId);
+      allow create, update: if esMio(hogarId)
+                            && request.resource.data.miembros == [request.auth.uid]
+                            && request.resource.data.creadoPor == request.auth.uid;
+    }
+    match /hogares/{hogarId}/bitacora/{doc} {
+      allow read, create: if esMio(hogarId);
+      allow update, delete: if false;
+    }
+    match /hogares/{hogarId}/respaldos/{doc} {
+      allow read, create, delete: if esMio(hogarId);
+      allow update: if false;
+      match /partes/{parte} {
+        allow read, create, delete: if esMio(hogarId);
+        allow update: if false;
+      }
+    }
+
+    // ── Colecciones de datos: doc suelto con hogarId ──────────────────────
+    // Para sumar una colección: agregala acá y en tests/reglas/reglas.test.js.
+    function esColeccionDelUsuario(coleccion) {
+      return coleccion in [
+        'comprobantes', 'cuentas', 'categorias', 'categoriasOverrides',
+        'contactos', 'comercios', 'servicios', 'cierresMes', 'deudas',
+        'dispositivos', 'accionesHechas', 'eventos', 'asignacionesEvento',
+        'analisisTarjeta', 'presupuesto'
+      ];
+    }
+    match /{coleccion}/{doc} {
+      allow read, delete: if esColeccionDelUsuario(coleccion)
+                          && esMio(resource.data.hogarId);
+      allow create: if esColeccionDelUsuario(coleccion)
+                    && esMio(request.resource.data.hogarId);
+      allow update: if esColeccionDelUsuario(coleccion)
+                    && esMio(resource.data.hogarId)
+                    && esMio(request.resource.data.hogarId);
+    }
+
+    // Un evento consulta su asignación por id aunque todavía no exista.
+    match /asignacionesEvento/{doc} {
+      allow get: if mailDeGoogle() && resource == null;
     }
   }
 }

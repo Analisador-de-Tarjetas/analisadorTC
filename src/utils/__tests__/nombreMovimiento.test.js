@@ -7,14 +7,14 @@ import { recordarDelComercio } from '../recurrencia'
 
 describe('nombreDeContraparte', () => {
   it('sale plata → a quién se le paga; entra → quién la manda; lo corregido manda', () => {
-    expect(nombreDeContraparte({ tipo: 'pago_qr', receptor: 'GRIDO', emisor: 'Alvaro' })).toBe('GRIDO')
-    expect(nombreDeContraparte({ tipo: 'transferencia_recibida', receptor: 'Alvaro', emisor: 'SITE SA' })).toBe('SITE SA')
+    expect(nombreDeContraparte({ tipo: 'pago_qr', receptor: 'GRIDO', emisor: 'Ana' })).toBe('GRIDO')
+    expect(nombreDeContraparte({ tipo: 'transferencia_recibida', receptor: 'Ana', emisor: 'SITE SA' })).toBe('SITE SA')
     expect(nombreDeContraparte({ tipo: 'pago_qr', receptor: 'MERPAGO*X', nombre_real: 'Kiosco' })).toBe('Kiosco')
     expect(nombreDeContraparte({ comercio: 'Danone' })).toBe('Danone')   // una lectura sin guardar
   })
   it('⚠️ un gasto sin receptor NO cae bajo el nombre de quien paga', () => {
-    expect(nombreDeContraparte({ tipo: 'pago_efectivo', emisor: 'Alvaro' })).toBe('')
-    expect(claveDeMovimiento({ tipo: 'pago_efectivo', emisor: 'Alvaro', categoria: 'kiosco' })).toBe('')
+    expect(nombreDeContraparte({ tipo: 'pago_efectivo', emisor: 'Ana' })).toBe('')
+    expect(claveDeMovimiento({ tipo: 'pago_efectivo', emisor: 'Ana', categoria: 'kiosco' })).toBe('')
   })
   it('la memoria y la recurrencia agrupan con la MISMA clave', () => {
     const c = { id: 'a', tipo: 'pago_qr', receptor: 'Grido', categoria: 'postres', finalidad: 'variable', fecha: '2026-09-01' }
