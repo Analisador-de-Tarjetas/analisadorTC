@@ -5,6 +5,17 @@
 
 export const CHANGELOG = [
   {
+    version: '0.9.0',
+    fecha: '2026-12-01',
+    titulo: '🔀 Ver la lista como quieras, en una sola fila',
+    cambios: [
+      { tipo: 'mejora', texto: '🔀 En el detalle del resumen, una sola fila "Ver": ▭ Por plan · 💰 Por monto · 📅 Por fecha · 📄 Como el resumen. Se combina con los chips de Tipo (1 pago, Cuotas, FLEX, Cargos).' },
+      { tipo: 'fix', texto: '📅 Ordenar por fecha o por monto ahora se nota: muestra una sola lista corrida. Antes ordenaba adentro de cada plan y parecía que no hacía nada.' },
+      { tipo: 'mejora', texto: '✂️ Se fueron "Crear mis grupos" y el "Ver por plan de cuotas" plegado (la lista ya va por plan).' },
+      { tipo: 'mejora', texto: '📋 Volvió el total de todas las tarjetas: tocá "Este mes pagás…" arriba de la lista y ves todo junto, mes a mes, por plan y por categoría.' },
+    ],
+  },
+  {
     version: '0.8.1',
     fecha: '2026-12-01',
     titulo: '✂️ La vista de una tarjeta, más liviana',

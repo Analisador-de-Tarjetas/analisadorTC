@@ -308,6 +308,8 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
   })
   // v2.234.0: cómo se ordenan los gastos dentro de cada plan
   const [orden, setOrden] = useState('monto') // 'monto' | 'fecha'
+  // Analisador: true = una sola lista corrida (Por monto / Por fecha), sin cortar por plan
+  const [plano, setPlano] = useState(false)
   // v2.540.0: el orden de la vista 📄 Como el resumen. Arranca como el banco:
   // de la compra más vieja a la más nueva.
   const [ordenLista, setOrdenLista] = useState('asc') // 'asc' | 'desc'
@@ -799,7 +801,7 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
               const planes = [...new Set(cuotasVisibles.map(q => grupoDeCuota(q.comp, q.n)))]
                 .filter(g => g !== 'flex' && g !== 'cargo')
                 .sort(ordenDeGrupo)
-              if (planes.length === 0) return null
+              if (planes.length === 0 || true) return null   // Analisador: la lista de abajo ya va por plan
               return (
                 <div className="mt-2.5 pt-2.5 border-t border-brand-100">
                   <button onClick={() => setVerPorPlan(v => !v)}
@@ -871,12 +873,19 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
                   si no, apagarlo sería imposible: el botón se iría con la lista. */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-1 flex-wrap">
-                  <span className="text-aux text-gray-500">Ordenar</span>
-                  {ORDENES.map(o => (
-                    <button key={o.id} onClick={() => setOrden(o.id)} title={o.ayuda}
+                  {/* Analisador: UNA fila para cómo se ve la lista (antes: Ordenar + tres solapas).
+                      Por monto / Por fecha = lista corrida, sin cortar por plan: así el orden se nota. */}
+                  <span className="text-aux text-gray-500">Ver</span>
+                  {[
+                    { id: 'plan',  label: '▭ Por plan',        activo: agruparPor !== 'lista' && !plano, ir: () => { setAgruparPor('plan'); setPlano(false) } },
+                    { id: 'monto', label: '💰 Por monto',      activo: agruparPor !== 'lista' && plano && orden === 'monto', ir: () => { setAgruparPor('plan'); setPlano(true); setOrden('monto') } },
+                    { id: 'fecha', label: '📅 Por fecha',      activo: agruparPor !== 'lista' && plano && orden === 'fecha', ir: () => { setAgruparPor('plan'); setPlano(true); setOrden('fecha') } },
+                    { id: 'lista', label: '📄 Como el resumen', activo: agruparPor === 'lista', ir: () => { setAgruparPor('lista'); setPlano(false) } },
+                  ].map(o => (
+                    <button key={o.id} onClick={o.ir} aria-pressed={o.activo} data-ver-lista={o.id}
                             className={`text-aux px-2 py-1.5 rounded-full border transition-colors ${
-                              orden === o.id ? 'bg-slate-700 border-slate-700 text-white'
-                                             : 'bg-white border-gray-200 text-gray-500 hover:border-gray-400'}`}>
+                              o.activo ? 'bg-slate-700 border-slate-700 text-white'
+                                       : 'bg-white border-gray-200 text-gray-500 hover:border-gray-400'}`}>
                       {o.label}
                     </button>
                   ))}
@@ -930,25 +939,7 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
                 )
               )}
 
-              <div className="flex gap-1 p-1 bg-gray-100 rounded-xl">
-                <button type="button" onClick={() => setAgruparPor('plan')}
-                        className={`flex-1 py-2 rounded-lg text-aux font-semibold transition-all ${
-                          agruparPor === 'plan' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
-                        }`}>▭ Por plan de cuotas</button>
-                <button type="button"
-                        onClick={() => misGrupos.length ? setAgruparPor('grupo') : onCrearGrupos?.()}
-                        className={`flex-1 py-2 rounded-lg text-aux font-semibold transition-all ${
-                          agruparPor === 'grupo' && misGrupos.length ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
-                        }`}>
-                  🏷️ {misGrupos.length ? 'Por mis grupos' : 'Crear mis grupos'}
-                </button>
-                {/* v2.540.0: la tercera no agrupa: es la lista corrida, con la
-                    forma del papel que manda el banco. */}
-                <button type="button" onClick={() => setAgruparPor('lista')}
-                        className={`flex-1 py-2 rounded-lg text-aux font-semibold transition-all ${
-                          agruparPor === 'lista' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
-                        }`}>📄 Como el resumen</button>
-              </div>
+              {/* Analisador: sin solapas Por plan / Mis grupos / Como el resumen: están en la fila "Ver" */}
 
               {agruparPor === 'grupo' && misGrupos.length > 0 && (
                 <p className="text-aux text-gray-500 leading-relaxed">
@@ -989,8 +980,10 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
                 // Las secciones salen del criterio elegido, pero se dibujan igual:
                 // clave, etiqueta, estilo y las cuotas que caen adentro.
                 const usarGrupos = agruparPor === 'grupo' && misGrupos.length > 0
-                const seccionesDePlan = () =>
-                  [...new Set(cuotasVisibles.map(q => grupoDeCuota(q.comp, q.n)))]
+                const seccionesDePlan = () => plano
+                  ? [{ clave: 'todo', label: `🧾 ${orden === 'fecha' ? 'Por fecha' : 'Por monto'} · ${cuotasVisibles.length}`,
+                       color: 'slate', cuotas: cuotasVisibles }]
+                  : [...new Set(cuotasVisibles.map(q => grupoDeCuota(q.comp, q.n)))]
                     .sort(ordenDeGrupo)
                     .map(plan => {
                       const delPlan = cuotasVisibles.filter(q => grupoDeCuota(q.comp, q.n) === plan)

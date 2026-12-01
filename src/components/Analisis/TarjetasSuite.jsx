@@ -682,13 +682,19 @@ export default function TarjetasSuite({ onVerAnalisis }) {
     })
     return (
       <div className="space-y-3" data-lista-simple>
-        <p className="text-aux text-gray-600 px-1" data-total-simple>
-          Este mes pagás{' '}
-          {Object.entries(totales).map(([mo, v], i) => (
-            <span key={mo}>{i > 0 ? ' + ' : ''}<strong className="text-gray-900">{fmt(v, mo)}</strong></span>
-          ))}
-          {' '}entre {tarjetas.length} {tarjetas.length === 1 ? 'tarjeta' : 'tarjetas'}.
-        </p>
+        {/* el "Total general" del Gestor, en una línea: tocándola se abre todo lo que hay que pagar,
+            de todas las tarjetas juntas (con el desglose por categoría) */}
+        <button type="button" onClick={() => setVerResumenGlobal(true)} data-total-simple
+                className="w-full text-left rounded-xl bg-white border border-gray-200 px-3 py-2.5 hover:border-brand-300 transition-colors">
+          <span className="block text-aux text-gray-600">
+            Este mes pagás{' '}
+            {Object.entries(totales).map(([mo, v], i) => (
+              <span key={mo}>{i > 0 ? ' + ' : ''}<strong className="text-gray-900">{fmt(v, mo)}</strong></span>
+            ))}
+            {' '}entre {tarjetas.length} {tarjetas.length === 1 ? 'tarjeta' : 'tarjetas'}.
+          </span>
+          <span className="block text-nota font-semibold text-brand-700 mt-0.5">📋 Ver todo junto: mes a mes, por plan y por categoría ›</span>
+        </button>
         {/* el resumen ejecutivo de TODAS va acá, en la lista; la vista de una tarjeta trae el suyo */}
         {tarjetas.map(t => {
           const n = numerosDeCard(t)

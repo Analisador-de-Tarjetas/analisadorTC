@@ -73,5 +73,9 @@ anual, grupos de tarjetas.
   de todas" en la vista de una tarjeta (este último, al pie de `listaSimple`); cabecera con banco ·
   dígitos; sin ☑️ Marcar revisado, sin la nota "Cerró solo", sin 💰 Pagar (card, lista y ⋯ Más).
   ⚠️ Sin pagos registrados, `aPagarDelProximo` suma el resumen en curso impago como arrastre.
+- `DetalleTarjeta.jsx` (v0.9.0): fila "Ver" (Por plan / Por monto / Por fecha / Como el resumen) en lugar
+  de "Ordenar" + solapas; `plano` = lista corrida en UNA sección (por monto o fecha). Sin "Crear mis
+  grupos" ni el "Ver por plan de cuotas (N)" plegado. La línea "Este mes pagás…" de `listaSimple`
+  abre `ModalResumenGlobal` (el ex Total general: mes a mes, por plan y por categoría).
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.
