@@ -83,7 +83,10 @@ export function leerGenerico(texto, { anio = null } = {}) {
 
   const total_resumen = primerMontoTrasRotulo(lineas, /TOTAL A PAGAR|SALDO ACTUAL|SALDO A PAGAR|TOTAL ACTUAL/i)
   const pago_minimo = primerMontoTrasRotulo(lineas, /PAGO M[IÍ]NIMO/i)
-  const saldo_anterior = primerMontoTrasRotulo(lineas, /SALDO ANTERIOR/i)
+  // Cada banco lo llama distinto: "Saldo anterior", "Saldo del resumen anterior", "Saldo pendiente
+  // del período anterior", "Resumen anterior"…
+  const saldo_anterior = primerMontoTrasRotulo(lineas,
+    /SALDO\s+(DEL\s+)?(RESUMEN\s+|PER[IÍ]ODO\s+|MES\s+)?ANTERIOR|SALDO\s+PENDIENTE|RESUMEN\s+ANTERIOR|SALDO\s+DEUDOR\s+ANTERIOR/i)
 
   const consumos_un_pago = [], cuotas_activas = [], cargos_financieros = [], creditos_devoluciones = [], sinLeer = []
   let pagos = 0, enDolares = 0
@@ -124,7 +127,13 @@ export function leerGenerico(texto, { anio = null } = {}) {
   const suma = (xs, k) => r2(xs.reduce((a, x) => a + (Number(x[k]) || 0), 0))
   const consumos = r2(suma(consumos_un_pago, 'monto') + suma(cuotas_activas, 'monto_cuota')
     + suma(cargos_financieros, 'monto') - suma(creditos_devoluciones, 'monto'))
-  const esperado = total_resumen == null ? null : r2(total_resumen - (saldo_anterior || 0) + (pagos || 0))
+  // ⚠️ Sin el saldo anterior, el pago solo NO sirve: "0 − pagos" se lee como un saldo a favor
+  // del tamaño del pago y el importador espera el doble de consumos (pasó con un resumen de
+  // Naranja X). Sin los dos datos, el arrastre queda "sin datos" y no se inventa.
+  const hayArrastre = saldo_anterior != null
+  if (!hayArrastre && pagos > 0) avisos.push('No encontré el "saldo anterior" del resumen: lo que venía del mes pasado se toma de lo que ya tenés cargado (lo podés corregir en el paso que sigue).')
+  const esperado = total_resumen == null ? null
+    : hayArrastre ? r2(total_resumen - saldo_anterior + (pagos || 0)) : total_resumen
   const diferencia = esperado == null ? null : r2(esperado - consumos)
   const cierra = diferencia != null && Math.abs(diferencia) <= Math.max(1, Math.abs(esperado) * 0.01)
   if (total_resumen == null) avisos.push('No encontré el "Total a pagar": revisá los renglones antes de importar.')
@@ -139,7 +148,8 @@ export function leerGenerico(texto, { anio = null } = {}) {
     titular: null,
     total_resumen,
     saldo_anterior,
-    pagos_del_periodo: r2(pagos),
+    pagos_del_periodo: hayArrastre ? r2(pagos) : null,
+    pagos_leidos: r2(pagos),
     total_usd: null,
     pago_minimo,
     vencimiento,

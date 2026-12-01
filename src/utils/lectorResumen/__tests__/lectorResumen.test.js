@@ -120,3 +120,34 @@ describe('texto del PDF', () => {
     expect(txt.split('\n')).toEqual(['TOTAL A PAGAR   136.442,00', '05/11/26   FRAVEGA   C.02/06   20.000,00'])
   })
 })
+
+describe('el saldo anterior y los pagos van juntos', () => {
+  const SIN_SALDO = `
+MASTERCARD NARANJA X
+CIERRE 20/11/26   VENCIMIENTO 05/12/26
+TOTAL A PAGAR   75.000,00
+28/10/26 SU PAGO   2.088.144,00-
+02/11/26 SUPERMERCADO   45.000,00
+03/11/26 FARMACIA   30.000,00
+`
+  it('sin "saldo anterior", el pago no inventa un saldo a favor', () => {
+    const r = leerGenerico(SIN_SALDO)
+    expect(r.analisis.saldo_anterior).toBe(null)
+    expect(r.analisis.pagos_del_periodo).toBe(null)       // arrastreDelResumen → null ("sin datos")
+    expect(r.analisis.pagos_leidos).toBe(2088144)
+    expect(r.verificacion.esperado).toBe(75000)            // se compara contra el total a secas
+    expect(r.verificacion.cierra).toBe(true)
+    expect(r.avisos.join(' ')).toMatch(/saldo anterior/)
+  })
+  it('con saldo anterior, los dos se usan', () => {
+    const r = leerGenerico(SIN_SALDO.replace('TOTAL A PAGAR', 'SALDO DEL RESUMEN ANTERIOR   2.088.144,00\nTOTAL A PAGAR'))
+    expect(r.analisis.saldo_anterior).toBe(2088144)
+    expect(r.analisis.pagos_del_periodo).toBe(2088144)
+    expect(r.verificacion.cierra).toBe(true)
+  })
+  it('otros nombres del saldo anterior', () => {
+    for (const rot of ['SALDO ANTERIOR', 'Saldo del período anterior', 'SALDO PENDIENTE', 'Resumen anterior']) {
+      expect(leerGenerico(`${rot}   1.000,00\nTOTAL A PAGAR   1.000,00`).analisis.saldo_anterior).toBe(1000)
+    }
+  })
+})

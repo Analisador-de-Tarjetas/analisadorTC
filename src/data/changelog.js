@@ -5,6 +5,15 @@
 
 export const CHANGELOG = [
   {
+    version: '0.7.1',
+    fecha: '2026-12-01',
+    titulo: '🔧 Importador: la diferencia gigante con el resumen anterior',
+    cambios: [
+      { tipo: 'fix', texto: '🔧 Si el lector encontraba tu pago del mes pasado pero no el "saldo anterior", el importador lo tomaba como plata a favor y te marcaba una diferencia del tamaño del pago (aunque estuviera todo conciliado). Ahora, sin el saldo anterior, lo que venía del mes pasado se toma de lo que ya tenés cargado.' },
+      { tipo: 'mejora', texto: '🔍 El lector reconoce más formas de escribir el saldo anterior: "Saldo del resumen anterior", "Saldo pendiente", "Resumen anterior".' },
+    ],
+  },
+  {
     version: '0.7.0',
     fecha: '2026-12-01',
     titulo: '🧠 Decidir · 🧾 Movimientos · 📊 Estado · 🛒 1 pago',

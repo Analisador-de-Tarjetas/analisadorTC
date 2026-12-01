@@ -54,6 +54,8 @@ anual, grupos de tarjetas.
   (`PROMPT_ANALISIS`), así `ModalImportarCuotas` se usa tal cual. `index.js` prueba primero los
   lectores por banco (`LECTORES_POR_BANCO`, vacío hasta tener PDFs de ejemplo) y si no, el genérico.
   Pantalla: `Analisis/tarjetas/ModalLeerResumen.jsx` (botón "📥 Importar resumen" de cada tarjeta).
+  ⚠️ Sin "saldo anterior" leído, `pagos_del_periodo` va en null (`pagos_leidos` guarda el número): si no,
+  `arrastreDelResumen` da "0 − pagos" = un saldo a favor inventado del tamaño del pago (v0.7.1, Naranja X).
   ⚠️ Como en el Gestor, las devoluciones del resumen NO se importan como movimientos: el importador
   las usa para detectar anuladas, y quedan como diferencia en la conciliación.
 - `Analisis/ModalesGasto.jsx` → `ModalGastoTarjeta`: `CARGA_SIMPLE` esconde finalidad, ocasión, evento,

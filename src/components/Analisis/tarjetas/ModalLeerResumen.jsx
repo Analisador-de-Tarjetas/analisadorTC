@@ -95,7 +95,7 @@ export default function ModalLeerResumen({ tarjeta, onClose, onContinuar }) {
               <li>📆 {a.cuotas_activas.length} cuotas</li>
               <li>🧾 {a.cargos_financieros.length} impuestos y cargos</li>
               <li>↩️ {a.creditos_devoluciones.length} créditos o devoluciones</li>
-              {a.pagos_del_periodo > 0 && <li>💰 Pagos del período: {fmt(a.pagos_del_periodo)}</li>}
+              {a.pagos_leidos > 0 && <li>💰 Pagos del período: {fmt(a.pagos_leidos)}</li>}
             </ul>
 
             {v.esperado != null && (
