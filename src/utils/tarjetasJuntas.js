@@ -9,7 +9,7 @@
 // `aPagarDelProximo`, `deudaPorCuotas`, `saldoDeTarjeta`). Así la card unida
 // no puede decir otra cosa que la suma de las cards sueltas.
 import { datosDeMes, deudaPorCuotas, hoyMes } from './tarjetas'
-import { saldoDeTarjeta, aPagarDelProximo } from './saldoTarjeta'
+import { saldoDeTarjeta, aPagarDelProximo, impagoQuePasaAlProximo } from './saldoTarjeta'
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100
 
@@ -27,7 +27,7 @@ export function unionDeTarjetas(tarjetas = [], comprobantes = [], mes = hoyMes()
     const d = datosDeMes(t, comprobantes, mes)
     const saldoT = saldoDeTarjeta(t)
     const saldado = d.saldadoEsteMes ?? d.pagadoEsteMes ?? 0
-    const prox = aPagarDelProximo(d.totalProxMes, saldoT.aFavor, Math.max(0, (d.totalEsteMes || 0) - saldado))
+    const prox = aPagarDelProximo(d.totalProxMes, saldoT.aFavor, impagoQuePasaAlProximo(d, saldado))   // Analisador: sin arrastre
     acc.proximo  += prox.aPagar || 0
     acc.arrastre += prox.arrastre || 0
     acc.aFavor   += prox.aFavor || 0

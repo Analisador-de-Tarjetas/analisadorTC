@@ -23,7 +23,7 @@ import { useHogar }      from '../../context/HogarContext'
 import { useCuentas }    from '../../context/CuentasContext'
 import { useDirectorio } from '../../context/DirectorioContext'
 import { useCategorias } from '../../context/CategoriasContext'
-import { saldoDeTarjeta, estadoDelResumen, aPagarDelProximo } from '../../utils/saldoTarjeta' // v2.252.0
+import { saldoDeTarjeta, estadoDelResumen, aPagarDelProximo, impagoQuePasaAlProximo } from '../../utils/saldoTarjeta' // v2.252.0
 // v2.610.0: el total del banco en cualquier mes, sin recalcular cuotas acá
 import { bancoEnMes } from '../../utils/bancoPorMes'
 import { evaluarTopes } from '../../utils/topesTarjeta' // v2.253.0
@@ -668,7 +668,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
     const pend = deudaPorCuotas(t, comprobantes, mesRes)
     const saldadoMonto = d.saldadoEsteMes ?? d.pagadoEsteMes ?? 0
     const estRes = estadoDelResumen({ total: d.totalEsteMes, pagado: saldadoMonto, minimo: pagoMinimoDe(t, mesRes) })
-    const prox = aPagarDelProximo(d.totalProxMes, saldoT.aFavor, Math.max(0, (d.totalEsteMes || 0) - saldadoMonto))
+    const prox = aPagarDelProximo(d.totalProxMes, saldoT.aFavor, impagoQuePasaAlProximo(d, saldadoMonto))
     const fRes = fechasResumen(mesRes, t.diaCierre, t.diaVencimiento, t.fechasResumenOverride?.[mesRes])
     return { d, mesRes, saldoT, pend, deuda: pend.total, estRes, prox, fRes, mesProx: sumarMeses(mesRes, 1) }
   }
@@ -1127,7 +1127,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
         // Lo que de verdad vas a poner el mes que viene, ya descontado lo a favor
         // v2.302.0: + lo que quede sin pagar del resumen en curso
         const prox = aPagarDelProximo(d.totalProxMes, saldoT.aFavor,
-          Math.max(0, (d.totalEsteMes || 0) - saldadoMonto))
+          impagoQuePasaAlProximo(d, saldadoMonto))   // Analisador: sin arrastre
         // v2.369.0: cuánto te queda para comprar, si cargaste el límite.
         // v2.370.0: sale de los datos de HOY, no del mes que estés mirando: el
         // disponible del banco es uno solo y es el de ahora.

@@ -72,10 +72,13 @@ anual, grupos de tarjetas.
 - Card completa más liviana (v0.8.1): sin Total general, barra de endeudamiento ni "Resumen ejecutivo
   de todas" en la vista de una tarjeta (este último, al pie de `listaSimple`); cabecera con banco ·
   dígitos; sin ☑️ Marcar revisado, sin la nota "Cerró solo", sin 💰 Pagar (card, lista y ⋯ Más).
-  ⚠️ Sin pagos registrados, `aPagarDelProximo` suma el resumen en curso impago como arrastre.
 - `DetalleTarjeta.jsx` (v0.9.0): fila "Ver" (Por plan / Por monto / Por fecha / Como el resumen) en lugar
   de "Ordenar" + solapas; `plano` = lista corrida en UNA sección (por monto o fecha). Sin "Crear mis
   grupos" ni el "Ver por plan de cuotas (N)" plegado. La línea "Este mes pagás…" de `listaSimple`
   abre `ModalResumenGlobal` (el ex Total general: mes a mes, por plan y por categoría).
+- ⏭️ SIN PAGOS, SIN ARRASTRE (v0.9.1): `impagoQuePasaAlProximo()` en `utils/saldoTarjeta.js` devuelve 0
+  y es la única puerta del arrastre: card simple, card completa, `ModalExplicarNumeros` y
+  `unionDeTarjetas` (📊 Estado). El importador no deduce arrastre (`arrastreCalculado = null`); el del
+  banco (saldo anterior − pagos leídos) sí vale. Lo vigila `utils/__tests__/sinArrastre.test.js`.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

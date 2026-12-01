@@ -5,6 +5,16 @@
 
 export const CHANGELOG = [
   {
+    version: '0.9.1',
+    fecha: '2026-12-01',
+    titulo: '⏭️ El "Próximo" ya no suma el resumen de este mes',
+    cambios: [
+      { tipo: 'fix', texto: '⏭️ Como acá no se registran pagos, la app daba por impago el resumen de este mes y lo sumaba al próximo como "arrastre" (te mostraba el doble). Ahora cada resumen se da por pagado: el Próximo es solo lo que vence el mes que viene.' },
+      { tipo: 'fix', texto: '📊 Lo mismo en Estado y en "¿De dónde salen estos números?": todos dicen el mismo número.' },
+      { tipo: 'fix', texto: '📥 Al importar un resumen, la app ya no supone que el anterior quedó sin pagar. Si el resumen del banco trae saldo anterior y pagos, se usan esos.' },
+    ],
+  },
+  {
     version: '0.9.0',
     fecha: '2026-12-01',
     titulo: '🔀 Ver la lista como quieras, en una sola fila',

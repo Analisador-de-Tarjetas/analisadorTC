@@ -3,7 +3,7 @@
 // v2.457.0: el modal que explica de dónde sale cada número del resumen.
 // Salió de TarjetasSuite.jsx.
 import ModalBase from '../../UI/ModalBase'   // v2.392.0: el envoltorio de todos los modales, ahora compartido
-import { saldoDeTarjeta, estadoDelResumen, aPagarDelProximo } from '../../../utils/saldoTarjeta' // v2.252.0
+import { saldoDeTarjeta, estadoDelResumen, aPagarDelProximo, impagoQuePasaAlProximo } from '../../../utils/saldoTarjeta' // v2.252.0
 import {
   sumarMeses,
   mesLabel,
@@ -20,7 +20,7 @@ export default function ModalExplicarNumeros({ tarjeta, d, fmt, mesRes, deuda, c
   const saldadoAhora = estRes.saldado
   // v2.302.0: el próximo resumen arrastra lo impago del actual
   const prox = aPagarDelProximo(d.totalProxMes, saldoT.aFavor,
-    Math.max(0, (d.totalEsteMes || 0) - saldadoMonto))
+    impagoQuePasaAlProximo(d, saldadoMonto))   // Analisador: sin arrastre
 
   const Bloque = ({ titulo, monto, children }) => (
     <div className="p-3 bg-gray-50 rounded-xl">

@@ -281,7 +281,10 @@ export default function ModalImportarCuotas({ analisis, tarjeta, onClose, ctx })
       cuotas: d.cuotasEsteMes?.length || 0,
     }
   }, [tarjeta, ctx.dir?.comprobantes, mesResumen])
-  const arrastreCalculado = arrastreDeLoPagado({
+  // Analisador: sin pagos registrados, "lo que vino menos lo que pagaste" daba SIEMPRE el resumen
+  // anterior entero como impago. Acá cada resumen se da por pagado: la app no deduce arrastre. Si el
+  // resumen del banco trae saldo anterior y pagos, ESE arrastre (arrastreBanco) sí se usa.
+  const arrastreCalculado = null && arrastreDeLoPagado({
     totalAnterior: anterior.venia, pagadoAnterior: anterior.pagaste,
   })
 

@@ -177,3 +177,12 @@ export function aPagarDelResumen({ bruto = 0, aFavor = 0, pagado = 0 } = {}) {
     saldado: b > 0 && p >= aPagar - TOLERANCIA,
   }
 }
+
+// ─── Analisador: SIN PAGOS, SIN ARRASTRE ───
+// Acá no se registran pagos: la app es para analizar con lo que se carga. Cada resumen se da por
+// pagado entero, así que lo "impago" del resumen en curso NO pasa al próximo. Es la ÚNICA puerta:
+// la card simple, la card completa, ¿De dónde salen estos números? y unionDeTarjetas (📊 Estado)
+// le preguntan acá en vez de calcular `totalEsteMes − pagado`.
+export function impagoQuePasaAlProximo(/* d, saldado */) {
+  return 0
+}
