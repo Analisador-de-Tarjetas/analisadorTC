@@ -43,5 +43,8 @@ anual, grupos de tarjetas.
 - `firestore.rules`: reescritas para hogar = uid (sin `get()`/`exists()`: más baratas).
 - `UI/ModalNovedades.jsx`: sin la solapa de bitácora ni el panel de actualización. El número de
   versión va en el encabezado de `paginas/Inicio.jsx` (como el Layout del Gestor).
+- 🔐 Candado del Gestor tal cual (`UI/BloqueoApp`, `UI/AjustesCandado`, `utils/bloqueo.js`,
+  `services/reverificar.js`): se configura por dispositivo desde ⚙️ Ajustes (`componentes/ModalAjustes.jsx`),
+  y `BloqueoApp` envuelve `paginas/Inicio.jsx`.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

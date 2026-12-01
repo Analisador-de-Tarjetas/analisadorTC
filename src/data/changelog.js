@@ -5,6 +5,17 @@
 
 export const CHANGELOG = [
   {
+    version: '0.5.0',
+    fecha: '2026-12-01',
+    titulo: '🔐 Candado: PIN, huella o Face ID',
+    cambios: [
+      { tipo: 'feat', texto: '🔐 Arriba a la derecha está ⚙️ Ajustes. Ahí activás el candado: la app te pide la huella, Face ID o un PIN de 4 a 8 números para abrirse, aunque el celular ya esté desbloqueado.' },
+      { tipo: 'feat', texto: '⏱️ Elegís cuándo te lo vuelve a pedir: al volver a la app después de un rato, o si la dejás abierta sin tocarla.' },
+      { tipo: 'mejora', texto: '🔑 Si te olvidás el PIN, "Olvidé mi PIN" te verifica con tu cuenta de Google y elegís uno nuevo, sin perder nada. Después de 5 intentos mal te hace esperar, y al 10° cierra la sesión.' },
+      { tipo: 'mejora', texto: '🚪 "Cerrar sesión" ahora está adentro de ⚙️ Ajustes.' },
+    ],
+  },
+  {
     version: '0.4.0',
     fecha: '2026-12-01',
     titulo: '📋 Número de versión y novedades, como en el Gestor',

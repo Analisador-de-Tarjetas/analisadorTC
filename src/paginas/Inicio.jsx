@@ -1,18 +1,19 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
 import { APP_VERSION } from '../data/version'
 import TarjetasSuite from '../components/Analisis/TarjetasSuite'
 import ModalEditarCuenta from '../components/Cuentas/ModalEditarCuenta'
 import Pie from '../componentes/Pie'
+import BloqueoApp from '../components/UI/BloqueoApp'
 
 const ModalNovedades = lazy(() => import('../components/UI/ModalNovedades'))
+const ModalAjustes = lazy(() => import('../componentes/ModalAjustes'))
 
 // Como el Layout del Gestor: la última versión que vio ESTE dispositivo.
 const VERSION_VISTA = 'analisador_ultimaVersionVista'
 
 export default function Inicio() {
-  const { user, logout } = useAuth()
   const [creando, setCreando] = useState(false)
+  const [ajustes, setAjustes] = useState(false)
   const [novedades, setNovedades] = useState(null) // null | 'nueva' | 'historial'
 
   // Versión nueva → se muestra sola lo que cambió (una vez por dispositivo).
@@ -29,7 +30,9 @@ export default function Inicio() {
     try { localStorage.setItem(VERSION_VISTA, APP_VERSION) } catch { /* nada */ }
   }
 
+  // Como el App del Gestor: el 🔒 candado envuelve todo lo que muestra datos.
   return (
+    <BloqueoApp>
     <div className="min-h-screen bg-gray-50">
       <header className="sticky top-0 z-30 border-b border-gray-100 bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2">
@@ -45,7 +48,8 @@ export default function Inicio() {
               className="rounded-lg bg-brand-600 px-3 py-2 text-aux font-medium text-white active:bg-brand-700">
               ➕ Nueva
             </button>
-            <button onClick={logout} className="rounded-lg px-2 py-2 text-aux text-gray-500" title={user?.email}>Salir</button>
+            <button onClick={() => setAjustes(true)} aria-label="Ajustes" title="Ajustes: candado y cerrar sesión"
+              className="rounded-lg px-2 py-2 text-cuerpo text-gray-600 hover:bg-gray-100" data-abrir-ajustes>⚙️</button>
           </div>
         </div>
       </header>
@@ -54,11 +58,17 @@ export default function Inicio() {
         <Pie />
       </main>
       {creando && <ModalEditarCuenta tipoInicial="tarjeta_credito" onClose={() => setCreando(false)} />}
+      {ajustes && (
+        <Suspense fallback={null}>
+          <ModalAjustes onClose={() => setAjustes(false)} />
+        </Suspense>
+      )}
       {novedades && (
         <Suspense fallback={null}>
           <ModalNovedades modo={novedades} onClose={cerrarNovedades} />
         </Suspense>
       )}
     </div>
+    </BloqueoApp>
   )
 }
