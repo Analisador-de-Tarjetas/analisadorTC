@@ -1,38 +1,64 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { VERSION } from '../version'
+import { APP_VERSION } from '../data/version'
 import TarjetasSuite from '../components/Analisis/TarjetasSuite'
 import ModalEditarCuenta from '../components/Cuentas/ModalEditarCuenta'
-import Novedades from '../componentes/Novedades'
 import Pie from '../componentes/Pie'
+
+const ModalNovedades = lazy(() => import('../components/UI/ModalNovedades'))
+
+// Como el Layout del Gestor: la última versión que vio ESTE dispositivo.
+const VERSION_VISTA = 'analisador_ultimaVersionVista'
 
 export default function Inicio() {
   const { user, logout } = useAuth()
-  const [verNovedades, setVerNovedades] = useState(false)
   const [creando, setCreando] = useState(false)
+  const [novedades, setNovedades] = useState(null) // null | 'nueva' | 'historial'
+
+  // Versión nueva → se muestra sola lo que cambió (una vez por dispositivo).
+  useEffect(() => {
+    let vista = null
+    try { vista = localStorage.getItem(VERSION_VISTA) } catch { /* sin storage: no se muestra */ return }
+    if (vista === APP_VERSION) return
+    const t = setTimeout(() => setNovedades('nueva'), 800)
+    return () => clearTimeout(t)
+  }, [])
+
+  const cerrarNovedades = () => {
+    setNovedades(null)
+    try { localStorage.setItem(VERSION_VISTA, APP_VERSION) } catch { /* nada */ }
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="sticky top-0 z-30 border-b border-gray-100 bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-2">
-          <h1 className="text-titulo font-semibold text-gray-900">💳 Mis tarjetas</h1>
-          <div className="flex items-center gap-1">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h1 className="truncate text-titulo font-semibold text-gray-900">💳 Mis tarjetas</h1>
+            <button onClick={() => setNovedades('historial')} title="Ver notas de versión"
+              className="toque text-aux font-medium text-gray-900 hover:text-brand-600" data-version>
+              v{APP_VERSION}
+            </button>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
             <button onClick={() => setCreando(true)}
               className="rounded-lg bg-brand-600 px-3 py-2 text-aux font-medium text-white active:bg-brand-700">
-              ➕ Nueva tarjeta
+              ➕ Nueva
             </button>
-            <button onClick={logout} className="rounded-lg px-3 py-2 text-aux text-gray-500" title={user?.email}>Salir</button>
+            <button onClick={logout} className="rounded-lg px-2 py-2 text-aux text-gray-500" title={user?.email}>Salir</button>
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-4">
         <TarjetasSuite />
-        <button onClick={() => setVerNovedades(true)} className="mt-6 w-full py-2 text-nota text-gray-500">
-          v{VERSION} · novedades
-        </button>
         <Pie />
       </main>
       {creando && <ModalEditarCuenta tipoInicial="tarjeta_credito" onClose={() => setCreando(false)} />}
-      {verNovedades && <Novedades alCerrar={() => setVerNovedades(false)} />}
+      {novedades && (
+        <Suspense fallback={null}>
+          <ModalNovedades modo={novedades} onClose={cerrarNovedades} />
+        </Suspense>
+      )}
     </div>
   )
 }

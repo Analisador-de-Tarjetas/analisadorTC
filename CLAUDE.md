@@ -40,7 +40,10 @@ proyecto `analisadordetarjetas-d84ca`), deploy en Vercel con autodeploy en cada 
   entra sin ventana de Google. Ese gancho no existe en el build de producción.
 - Rutas con `React.lazy`. Tipografía de 4 escalones: `text-nota/aux/cuerpo/titulo`.
   Botones `py-2` mínimo. Un rol = un color.
-- Cada cambio visible: subir versión en `package.json` y `src/version.js` y sumar la novedad.
+- Cada cambio visible: subir versión en `package.json` y `src/data/version.js` (`APP_VERSION`) y
+  sumar la entrada ARRIBA en `src/data/changelog.js` (formato del Gestor: `titulo` + `cambios`
+  con `tipo` feat/mejora/fix…, voseo, emojis). El modal de novedades se abre solo con la versión
+  nueva. `src/data/__tests__/version.test.js` (en el build) falla si los tres no coinciden.
   Commits en español `vX.Y.Z: qué cambia`. Si verifica, commitear y pushear directo a `main`
   y avisar "pusheado, tarda unos minutos" (pusheado no es publicado).
 - Las reglas de Firestore NO se publican con el push: hay que desplegarlas aparte

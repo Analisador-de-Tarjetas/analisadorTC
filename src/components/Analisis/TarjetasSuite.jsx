@@ -647,7 +647,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
         <div className="text-4xl mb-3">💳</div>
         <p className="text-cuerpo font-semibold text-gray-700 mb-1">Todavía no tenés tarjetas de crédito</p>
         <p className="text-aux text-gray-500">
-          Tocá ➕ Nueva tarjeta, arriba, y cargá su cierre y vencimiento.
+          Tocá ➕ Nueva, arriba, y cargá su cierre y vencimiento.
           Después vas a ver toda la suite: deuda, resúmenes, cuotas y pagos.
         </p>
       </div>

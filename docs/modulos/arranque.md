@@ -41,5 +41,7 @@ anual, grupos de tarjetas.
 - `ModalEditarCuenta.jsx`: prop `tipoInicial`; con una tarjeta no muestra Resumen, Reconocimiento,
   Funciones ni Notas (`sinExtras`, prop `oculta` de `Seccion`). Los datos guardados se conservan.
 - `firestore.rules`: reescritas para hogar = uid (sin `get()`/`exists()`: más baratas).
+- `UI/ModalNovedades.jsx`: sin la solapa de bitácora ni el panel de actualización. El número de
+  versión va en el encabezado de `paginas/Inicio.jsx` (como el Layout del Gestor).
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.
