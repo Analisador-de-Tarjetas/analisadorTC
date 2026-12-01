@@ -1,19 +1,20 @@
 {
   "name": "analisador-tc",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vitest run --dir src && vite build",
+    "build": "vitest run && vite build",
     "preview": "vite preview",
-    "test": "vitest run --dir src",
-    "test:tz": "TZ=UTC vitest run --dir src && TZ=America/Argentina/Buenos_Aires vitest run --dir src && TZ=Asia/Tokyo vitest run --dir src",
-    "test:reglas": "firebase emulators:exec --only firestore --project demo-analisador \"vitest run --dir tests/reglas\"",
-    "verificar": "npm run test:tz && npm run test:reglas && vite build"
+    "test": "vitest run",
+    "test:reglas": "firebase emulators:exec --only firestore --project demo-analisador \"vitest run --config vitest.reglas.config.js\"",
+    "verificar": "vitest run && npm run test:reglas && vite build"
   },
   "dependencies": {
     "firebase": "^11.10.0",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

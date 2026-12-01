@@ -13,9 +13,12 @@ proyecto `analisadordetarjetas-d84ca`), deploy en Vercel con autodeploy en cada 
 - `npm run build` es lo que corre Vercel en un contenedor pelado: solo tests de cálculo puros +
   `vite build`. NADA que necesite navegador, emulador o zona horaria local. Si falla, Vercel
   aborta el deploy en silencio.
-- `npm run verificar` (local, antes de pushear): tests en 3 zonas horarias + reglas en el
-  emulador + build.
+- `npm run verificar` (local, antes de pushear): tests + reglas en el emulador + build.
+- Los tests corren en hora de Argentina: `vitest.config.js` PISA la zona (Vercel trae TZ=UTC).
+  Tests de cálculo en `src/**/__tests__/*.test.js`.
 - Fechas `YYYY-MM-DD` se parsean SIEMPRE como hora local; claves de mes `YYYY-MM`.
+- La capa de cálculo (`src/utils/`, `src/data/`) viene TAL CUAL del Gestor de Hogar
+  (`alvarogrignola27/control-gastos`, commit 6816f3d). Detalle en `docs/modulos/tarjetas.md`.
 - Cada número sale de UNA función de `src/utils/`; las pantallas no calculan.
 - Probar la ACCIÓN, no el botón: montar la pantalla real y mirar qué se escribió.
 - Firestore: todo doc lleva `uid`. Reglas: leer/borrar mira el uid de ANTES, crear el de DESPUÉS,
