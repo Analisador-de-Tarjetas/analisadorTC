@@ -64,5 +64,10 @@ anual, grupos de tarjetas.
 - Secciones de 💳 Tarjeta del Gestor (`AnalisisPage`) en `paginas/Inicio.jsx`: 🧠 Decidir, 💳 Tarjetas,
   🧾 Movim., 📊 Estado, 🛒 1 pago (sin 🤖 Analizar, que era IA). `DeudasProvider` sumado en `main.jsx`.
   `MovimientosTarjeta`: sin el enlace "💰 Generales →" (no hay movimientos de cuentas).
+- 💳 Card simple (v0.8.0, `TarjetasSuite.jsx`): `detalleDe` = null → `listaSimple` (una card por tarjeta,
+  sin agrupar por banco; números de `numerosDeCard`, que repite las cuentas de la card completa con
+  offCard = 0: dataPorTarjeta, saldoDeTarjeta, deudaPorCuotas, estadoDelResumen, aPagarDelProximo).
+  `detalleDe` = id → la vista del Gestor de ESA tarjeta (gruposPorBanco filtrado, sin la ficha del
+  banco) + Total general y barra de endeudamiento. Los modales se montan igual en las dos vistas.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

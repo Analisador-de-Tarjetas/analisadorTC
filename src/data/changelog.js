@@ -5,6 +5,16 @@
 
 export const CHANGELOG = [
   {
+    version: '0.8.0',
+    fecha: '2026-12-01',
+    titulo: '💳 Tarjetas, más simple',
+    cambios: [
+      { tipo: 'feat', texto: '💳 Cada tarjeta es ahora una card simple: cuánto pagás este resumen y cuándo vence, el próximo, la deuda total y tres botones: ➕ Cargar, 📥 Importar y 💰 Pagar.' },
+      { tipo: 'mejora', texto: '👀 Todas las tarjetas a la vista, una debajo de la otra, aunque sean del mismo banco. Arriba, una línea: "Este mes pagás $… entre N tarjetas".' },
+      { tipo: 'mejora', texto: '🔍 Tocando la tarjeta ("Ver todo ›") se abre la vista completa de esa tarjeta, con todo lo de antes: meses, plan de cuotas, de qué está compuesto, resumen ejecutivo… "← Todas las tarjetas" te devuelve a la lista.' },
+    ],
+  },
+  {
     version: '0.7.1',
     fecha: '2026-12-01',
     titulo: '🔧 Importador: la diferencia gigante con el resumen anterior',

@@ -416,6 +416,8 @@ export default function TarjetasSuite({ onVerAnalisis }) {
   const [analisisGuardados, setAnalisisGuardados] = useState([])
   const [importando, setImportando] = useState(null) // { analisis, tarjeta }
   const [leyendoResumen, setLeyendoResumen] = useState(null) // Analisador: lector sin IA
+  // Analisador: null = la lista de cards simples; un id = la vista completa del Gestor de esa tarjeta
+  const [detalleDe, setDetalleDe] = useState(null)
 
   const cargarAnalisis = () => {
     if (!hogar?.id) return
@@ -656,12 +658,104 @@ export default function TarjetasSuite({ onVerAnalisis }) {
     )
   }
 
+  // ─── Analisador: LA CARD SIMPLE ───
+  // Los números son los MISMOS que la card completa en el mes de hoy (offCard = 0): mismas
+  // funciones y mismas cuentas que el bloque de abajo (dHoy, saldadoMonto, estRes, prox, deuda).
+  const numerosDeCard = (t) => {
+    const d = dataPorTarjeta[t.id] || { cuotasEsteMes: [], totalEsteMes: 0, totalProxMes: 0 }
+    const mesRes = hoyMes()
+    const saldoT = saldoDeTarjeta(t)
+    const pend = deudaPorCuotas(t, comprobantes, mesRes)
+    const saldadoMonto = d.saldadoEsteMes ?? d.pagadoEsteMes ?? 0
+    const estRes = estadoDelResumen({ total: d.totalEsteMes, pagado: saldadoMonto, minimo: pagoMinimoDe(t, mesRes) })
+    const prox = aPagarDelProximo(d.totalProxMes, saldoT.aFavor, Math.max(0, (d.totalEsteMes || 0) - saldadoMonto))
+    const fRes = fechasResumen(mesRes, t.diaCierre, t.diaVencimiento, t.fechasResumenOverride?.[mesRes])
+    return { d, mesRes, saldoT, pend, deuda: pend.total, estRes, prox, fRes, mesProx: sumarMeses(mesRes, 1) }
+  }
+  const mesConMayuscula = (k) => { const x = mesLabel(k) || ''; return x.charAt(0).toUpperCase() + x.slice(1) }
+  const verDetalle = (t) => { setDetalleDe(t.id); window.scrollTo?.({ top: 0 }) }
+  const listaSimple = (() => {
+    const totales = {}
+    tarjetas.forEach(t => {
+      const mo = t.moneda || 'ARS'
+      totales[mo] = (totales[mo] || 0) + (dataPorTarjeta[t.id]?.totalEsteMes || 0)
+    })
+    return (
+      <div className="space-y-3" data-lista-simple>
+        <p className="text-aux text-gray-600 px-1" data-total-simple>
+          Este mes pagás{' '}
+          {Object.entries(totales).map(([mo, v], i) => (
+            <span key={mo}>{i > 0 ? ' + ' : ''}<strong className="text-gray-900">{fmt(v, mo)}</strong></span>
+          ))}
+          {' '}entre {tarjetas.length} {tarjetas.length === 1 ? 'tarjeta' : 'tarjetas'}.
+        </p>
+        {tarjetas.map(t => {
+          const n = numerosDeCard(t)
+          const mo = t.moneda
+          return (
+            <div key={t.id} className="card overflow-hidden shadow-sm ring-1 ring-gray-200" data-card-simple={t.id}>
+              <button type="button" onClick={() => verDetalle(t)} className="w-full text-left p-4 text-white"
+                      style={{ background: `linear-gradient(135deg, ${t.color || '#334155'} 0%, #0f172a 130%)` }}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-titulo font-bold truncate">{t.icono || '💳'} {t.nombre}</p>
+                    <p className="text-aux opacity-70 truncate">
+                      {[t.banco, t.ultimosDigitos ? `•••• ${t.ultimosDigitos}` : null].filter(Boolean).join(' · ') || 'Tarjeta de crédito'}
+                    </p>
+                  </div>
+                  <span className="text-aux opacity-80 whitespace-nowrap">Ver todo ›</span>
+                </div>
+                <p className="text-aux opacity-75 mt-3">
+                  {n.estRes.saldado ? '✅ Ya pagaste' : '📅 A pagar'} · {mesConMayuscula(n.mesRes)}
+                  {n.fRes?.vence ? ` · vence ${fmtDia(n.fRes.vence)}` : ''}
+                </p>
+                <p className={`text-2xl font-bold leading-none mt-1 tabular-nums ${n.estRes.saldado ? 'line-through opacity-70' : ''}`}>
+                  {fmt(n.d.totalEsteMes || 0, mo)}
+                </p>
+              </button>
+              <div className="grid grid-cols-2 divide-x divide-gray-100 px-4 pt-3">
+                <div className="pr-3">
+                  <p className="text-nota uppercase tracking-wide text-gray-500">Próximo</p>
+                  <p className="text-cuerpo font-bold text-gray-900 tabular-nums truncate">{fmt(n.prox.aPagar, mo)}</p>
+                  <p className="text-nota text-gray-500 truncate">{mesConMayuscula(n.mesProx)}</p>
+                </div>
+                <div className="pl-3">
+                  <p className="text-nota uppercase tracking-wide text-gray-500">{n.saldoT.aFavor > 0 ? '💚 A favor' : 'Deuda total'}</p>
+                  <p className={`text-cuerpo font-bold tabular-nums truncate ${n.saldoT.aFavor > 0 ? 'text-emerald-700' : 'text-gray-900'}`}>
+                    {n.saldoT.aFavor > 0 ? `+${fmt(n.saldoT.aFavor, mo)}` : fmt(n.deuda, mo)}
+                  </p>
+                  <p className="text-nota text-gray-500 truncate">
+                    {n.saldoT.aFavor > 0 ? 'pagaste de más' : `${n.pend.cuotas} ${n.pend.cuotas === 1 ? 'cuota' : 'cuotas'} por vencer`}
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2 p-4" data-acciones-simple>
+                <button onClick={() => setRegistrando({ tarjeta: t })} data-cargar-gasto
+                        className="py-2 rounded-xl bg-brand-50 text-brand-700 text-aux font-semibold hover:bg-brand-100">➕ Cargar</button>
+                <button onClick={() => setLeyendoResumen(t)} data-importar-resumen
+                        className="py-2 rounded-xl bg-gray-100 text-gray-700 text-aux font-semibold hover:bg-gray-200">📥 Importar</button>
+                <button onClick={() => setPagando({ ...t, mesInicial: n.mesRes })} data-pagar-simple
+                        className="py-2 rounded-xl bg-emerald-50 text-emerald-700 text-aux font-semibold hover:bg-emerald-100">💰 Pagar</button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    )
+  })()
+
   return (
     // v2.50.0: más aire entre tarjetas para que cada una se lea como un bloque
     // v2.153.0: agrupadas por banco emisor, con el total del banco arriba
     <div className="space-y-8">
+      {/* Analisador: de entrada, la lista simple; la vista del Gestor, de una tarjeta por vez */}
+      {!detalleDe && listaSimple}
+      {detalleDe && (
+        <button onClick={() => setDetalleDe(null)} data-volver-simple
+                className="py-2 text-aux font-semibold text-brand-700 hover:text-brand-800">← Todas las tarjetas</button>
+      )}
       {/* v2.254.0: salud del endeudamiento, arriba de todo */}
-      {endeudamiento.pct !== undefined && (
+      {detalleDe && endeudamiento.pct !== undefined && (
         <BarraEndeudamiento datos={endeudamiento} fmt={fmt} />
       )}
 
@@ -674,7 +768,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
       {(() => {
         const conDatos = tarjetas.filter(t => (dataPorTarjeta[t.id]?.totalEsteMes || 0) > 0
                                            || (dataPorTarjeta[t.id]?.totalProxMes || 0) > 0)
-        if (conDatos.length === 0) return null
+        if (conDatos.length === 0 || !detalleDe) return null   // Analisador: solo en la vista completa
         const monedas = [...new Set(conDatos.map(t => t.moneda || 'ARS'))]
         const totalMes = conDatos.reduce((s, t) => s + (dataPorTarjeta[t.id]?.totalEsteMes || 0), 0)
         const dg = desgloseResumen(conDatos.flatMap(t => dataPorTarjeta[t.id]?.cuotasEsteMes || []))
@@ -739,12 +833,12 @@ export default function TarjetasSuite({ onVerAnalisis }) {
         )
       })()}
 
-      {gruposPorBanco.map(g => {
+      {gruposPorBanco.filter(g => detalleDe && g.tarjetas.some(t => t.id === detalleDe)).map(g => {
       // v2.310.0: con UNA sola tarjeta la ficha del banco es la misma tarjeta
       // otra vez — el mismo "a pagar ahora", la misma deuda total — y encima
       // obliga a un toque de más para llegar al detalle. Agrupar tiene sentido
       // cuando hay algo que agrupar; con una, se va directo a la tarjeta.
-      const soloUna = g.tarjetas.length === 1
+      const soloUna = g.tarjetas.length === 1 || !!detalleDe   // Analisador: de a una tarjeta, sin la ficha del banco
       const plegado = !soloUna && gruposCerrados.includes(g.banco)
       // ─── v2.610.0: LA FICHA DEL BANCO SE PUEDE MOVER DE MES ───
       //
@@ -956,7 +1050,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
             ficha de banco arriba, sería una línea sin dueño */}
         {!plegado && (
         <div className={`space-y-8 ${soloUna ? '' : 'sm:pl-3 sm:border-l-2 sm:border-gray-100'}`}>
-      {g.tarjetas.filter(t => g.tarjetas.length === 1 || tarjetaSel === t.id).map(t => {
+      {g.tarjetas.filter(t => detalleDe ? t.id === detalleDe : (g.tarjetas.length === 1 || tarjetaSel === t.id)).map(t => {
         // v2.370.0: qué mes está mirando esta card (0 = el resumen de ahora)
         const offCard = offsetCard(t)
         const dHoy = dataPorTarjeta[t.id] || { cuotasEsteMes: [], cuotasProxMes: [], activas: [], totalEsteMes: 0, totalProxMes: 0, comprometidoFuturo: 0 }
