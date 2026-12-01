@@ -1,0 +1,28 @@
+rules_version = '2';
+// Cada documento lleva `uid` y solo su dueño lo lee o escribe.
+// Al editar se mira el uid de ANTES (resource) y el de DESPUÉS (request.resource):
+// así nadie puede "adueñarse" de un doc ajeno ni regalar el suyo a otro.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function mailDeGoogle() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function esMioAntes() { return resource.data.uid == request.auth.uid; }
+    function esMioDespues() { return request.resource.data.uid == request.auth.uid; }
+
+    // Colecciones de datos del usuario. Para sumar una, agregala a la lista
+    // y a tests/reglas/reglas.test.js.
+    match /{coleccion}/{id} {
+      allow read: if coleccion in ['tarjetas', 'gastos', 'pagos', 'resumenes']
+        && mailDeGoogle() && esMioAntes();
+      allow create: if coleccion in ['tarjetas', 'gastos', 'pagos', 'resumenes']
+        && mailDeGoogle() && esMioDespues();
+      allow update: if coleccion in ['tarjetas', 'gastos', 'pagos', 'resumenes']
+        && mailDeGoogle() && esMioAntes() && esMioDespues();
+      allow delete: if coleccion in ['tarjetas', 'gastos', 'pagos', 'resumenes']
+        && mailDeGoogle() && esMioAntes();
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# Arranque y decisiones
+
+App sacada de la suite de Tarjeta del Gestor de Hogar (`control-gastos`, privado) como app
+pública y multiusuario.
+
+| tema | decisión | por qué |
+|---|---|---|
+| IA | sin IA paga | la pagaría el dueño por gente de afuera |
+| Leer resúmenes | PDF → texto en el navegador + parser por banco; también "pegar texto" y carga manual | reemplaza a la IA sin costo |
+| Backend | Firebase nuevo (Auth Google + Firestore) | plan gratis alcanza al arrancar; si crece, Blaze con tope |
+| Cuentas | Gmail nuevo dueño de Firebase y Vercel | aislar de lo personal |
+| GitHub | organización `Analisador-de-Tarjetas`, repo `analisadorTC` | aislado |
+| Stack | React 18 + Vite + Tailwind | el del Gestor: se reusa código |
+
+## Alcance
+**v1:** tarjetas (cierre, vencimiento, límite), compras en 1 pago y en cuotas, vistas
+"Por resumen / Compras del mes / Próximos / Todos", importar resumen (PDF o texto) con
+conciliación, pagos del resumen (total / mínimo / parcial), dólares, resumen ejecutivo con PDF.
+
+**v2:** FLEX (Naranja), estadísticas, topes de 1 pago, qué tarjeta conviene, costo financiero
+anual, grupos de tarjetas.
+
+## Plan
+1. ✅ Esqueleto: login Google, reglas por uid probadas, privacidad/condiciones, v0.1.0.
+2. Traer la capa de cálculo del Gestor (`src/utils/tarjetas.js` y compañía) con sus tests,
+   pasando de `hogarId` a `uid`.
+3. Pantallas.
+4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.
