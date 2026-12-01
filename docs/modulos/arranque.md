@@ -56,5 +56,8 @@ anual, grupos de tarjetas.
   Pantalla: `Analisis/tarjetas/ModalLeerResumen.jsx` (botón "📥 Importar resumen" de cada tarjeta).
   ⚠️ Como en el Gestor, las devoluciones del resumen NO se importan como movimientos: el importador
   las usa para detectar anuladas, y quedan como diferencia en la conciliación.
+- `Analisis/ModalesGasto.jsx` → `ModalGastoTarjeta`: `CARGA_SIMPLE` esconde finalidad, ocasión, evento,
+  recurrencia, ¿de quién es?, ¿quién es? (agenda), servicio y dividir en categorías. Lo no preguntado
+  no se guarda. Las categorías se ven en Total general → ver detalle → un bloque → "Por categoría".
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

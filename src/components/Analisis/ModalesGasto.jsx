@@ -52,6 +52,13 @@ import ElegirOcasion from '../UI/ElegirOcasion' // v2.930.0
 import EventoDeLaCarga from '../Eventos/EventoDeLaCarga' // v3.9.0
 import { llevaOcasion } from '../../utils/ocasionConsumo'
 
+
+// Analisador: la carga de un gasto con tarjeta, simplificada. Se esconden las preguntas del
+// Gestor que acá no se usan: ¿para qué fue? (finalidad), ocasión, evento, ¿cómo se comporta?
+// (recurrencia), ¿de quién es?, ¿quién es? (agenda), pago de un servicio y dividir en
+// categorías. Lo que no se pregunta no se guarda (esos campos van solo si tienen algo).
+const CARGA_SIMPLE = true
+
 export function ModalEditarGasto({ comp, tarjeta, onClose, ctx }) {
   const nInicial = Math.max(Number(comp.cuotas) || 1, 1)
   const [monto,    setMonto   ] = useState(String(comp.monto ?? ''))
@@ -871,15 +878,15 @@ export function ModalGastoTarjeta({ tarjeta, comercios, categorias, onClose, ctx
           </p>
         )}
         {/* v2.898.0: 🪪 la misma pregunta que en Cargar y en la foto */}
-        <div className="mt-1.5">
+        {!CARGA_SIMPLE && <div className="mt-1.5">
           <IdentidadDetectada data={movParaPiezas} minLetras={3} onCambiar={cambiarDesdeIdentidad} />
-        </div>
+        </div>}
       </div>
 
       {/* v2.211.0: un gasto con tarjeta puede ser el pago de un servicio del
           hogar (el seguro, la nafta, una suscripción). Sin esto, pagarlo con la
           tarjeta lo dejaba afuera del historial y del promedio de ese servicio. */}
-      {serviciosActivos.length > 0 && (
+      {!CARGA_SIMPLE && serviciosActivos.length > 0 && (
         <div>
           <label className="label">¿Es el pago de un servicio?</label>
           <select className="input" value={servicioId || ''}
@@ -914,7 +921,7 @@ export function ModalGastoTarjeta({ tarjeta, comercios, categorias, onClose, ctx
       ) : (
       <>
       <div>
-        {!servicioId && <BotonDividirCategorias onClick={() => activarPorCategorias(true)} />}
+        {!CARGA_SIMPLE && !servicioId && <BotonDividirCategorias onClick={() => activarPorCategorias(true)} />}
         <label className="label">Categoría</label>
         <SelectCategoria className="input" value={categoria} onChange={setCategoria} />
         {/* v2.211.0: la misma sugerencia que ofrece la carga manual */}
@@ -935,6 +942,7 @@ export function ModalGastoTarjeta({ tarjeta, comercios, categorias, onClose, ctx
                placeholder="¿Qué compraste?" />
       </div>
 
+      {!CARGA_SIMPLE && (<>
       {/* v2.472.0: un gasto con tarjeta es un gasto como cualquier otro */}
       <div>
         <label className="label">🎯 ¿Para qué fue?</label>
@@ -946,6 +954,7 @@ export function ModalGastoTarjeta({ tarjeta, comercios, categorias, onClose, ctx
                      mov={{ concepto, hora, receptor: comercio }} />
       {/* v3.9.0: 🎉 ¿de un evento o proyecto? (no cambia la categoría) */}
       <EventoDeLaCarga />
+      </>)}
       </>
       )}
 
@@ -953,6 +962,7 @@ export function ModalGastoTarjeta({ tarjeta, comercios, categorias, onClose, ctx
           compra en cuotas es ÚNICA aunque genere una obligación de doce meses
           —eso es compromiso, no recurrencia—. Netflix con la tarjeta sí se
           repite. */}
+      {!CARGA_SIMPLE && (<>
       <div>
         <label className="label">🔄 ¿Cómo se comporta este gasto?</label>
         <SelectorRecurrencia value={recurrencia} onChange={setRecurrencia}
@@ -969,6 +979,7 @@ export function ModalGastoTarjeta({ tarjeta, comercios, categorias, onClose, ctx
                    sugerencias={tercerosConocidos(ctx?.dir?.comprobantes || [])}
                    onChange={(v) => { setDeTercero(v.de_tercero); setTercero(v.tercero || '') }} />
       </div>
+      </>)}
 
       {/* v2.523.0: un gasto con tarjeta consume los mismos topes que cualquier
           otro, el día que se hizo y por el precio completo. Dividido, cada

@@ -5,6 +5,14 @@
 
 export const CHANGELOG = [
   {
+    version: '0.6.1',
+    fecha: '2026-12-01',
+    titulo: '✂️ Cargar un gasto, más corto',
+    cambios: [
+      { tipo: 'mejora', texto: '✂️ Al cargar un gasto quedan solo monto, fecha, hora, cuotas, comercio, categoría y concepto. Se fueron ¿para qué fue?, ¿cómo se comporta?, ¿de quién es?, el pago de un servicio, la ocasión, el evento y dividir en categorías.' },
+    ],
+  },
+  {
     version: '0.6.0',
     fecha: '2026-12-01',
     titulo: '📥 Importar el resumen del banco, sin IA · ➕ Cargar gasto a la vista',
