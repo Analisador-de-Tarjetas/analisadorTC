@@ -1,7 +1,14 @@
 // Subir la versión acá y en package.json en cada cambio visible, y sumar la novedad arriba.
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 
 export const NOVEDADES = [
+  {
+    version: '0.3.1',
+    fecha: '2026-12-01',
+    cambios: [
+      '✂️ Cargar una tarjeta es más corto: sin Resumen, Reconocimiento de comprobantes, Funciones ni Notas.',
+    ],
+  },
   {
     version: '0.3.0',
     fecha: '2026-12-01',

@@ -38,7 +38,8 @@ anual, grupos de tarjetas.
 - `config/acceso.js`: sin lista de mails (entra cualquier Google verificado).
 - `services/hogarService.js` → `obtenerHogarDelUsuario`: hogar = `hogares/{uid}`, se crea solo.
 - `TarjetasSuite.jsx`: sin "📸 Subir comprobante" (IA); "Cargar un gasto acá" abre la carga a mano.
-- `ModalEditarCuenta.jsx`: prop `tipoInicial`.
+- `ModalEditarCuenta.jsx`: prop `tipoInicial`; con una tarjeta no muestra Resumen, Reconocimiento,
+  Funciones ni Notas (`sinExtras`, prop `oculta` de `Seccion`). Los datos guardados se conservan.
 - `firestore.rules`: reescritas para hogar = uid (sin `get()`/`exists()`: más baratas).
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

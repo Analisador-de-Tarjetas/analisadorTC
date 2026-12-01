@@ -27,6 +27,10 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
   const { hogar }   = useHogar()
   const { crear, editar, eliminar } = useCuentas()
   const isEdit = !!cuenta
+  // Analisador: una tarjeta se carga con lo justo. Sin Resumen (cuenta de pago fija: acá no hay
+  // cuentas bancarias), sin Reconocimiento (era para la IA), sin Funciones (son de cuentas de banco)
+  // y sin Notas. Los datos que ya tenga la tarjeta se conservan: solo no se muestran.
+  const sinExtras = (cuenta?.tipo || tipoInicial) === 'tarjeta_credito'
   const esCuentaAjena = isEdit && cuenta.propietario !== user.uid
   const miembros = hogar?.miembrosInfo ? Object.values(hogar.miembrosInfo) : []
   const propietarioInfo = esCuentaAjena
@@ -411,7 +415,7 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
                 </p>
               </Seccion>
 
-              <Seccion icono="🧾" titulo="Resumen" sub="Desde dónde se paga y cómo se anota el pago." data="tarjeta-resumen"
+              <Seccion oculta={sinExtras} icono="🧾" titulo="Resumen" sub="Desde dónde se paga y cómo se anota el pago." data="tarjeta-resumen"
                        plegable resumen={form.cuentaPagoId ? 'Con cuenta de pago fija' : 'La cuenta de pago se elige cada vez'}>
                 {/* v2.240.0: la cuenta desde la que SIEMPRE se paga esta tarjeta */}
                 <SelectorCuenta
@@ -510,7 +514,7 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
           </Seccion>
 
           {/* 6. 🤖 RECONOCIMIENTO — solo muestra lo que ya usa la carga (detectores.js) */}
-          <Seccion icono="🤖" titulo="Reconocimiento de comprobantes"
+          <Seccion oculta={sinExtras} icono="🤖" titulo="Reconocimiento de comprobantes"
                    sub="Con qué datos Gestor reconoce la cuenta cuando cargás un comprobante." data="reconocimiento" ancho={esEfectivo}
                    plegable resumen={senales.total ? `${senales.ok} de ${senales.total} datos cargados` : 'Se elige a mano al cargar'}>
             {esEfectivo ? (
@@ -541,7 +545,7 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
           </Seccion>
 
           {/* 7. ⚙️ FUNCIONES — las mismas casillas, agrupadas por tema (ancho completo) */}
-          <Seccion icono="⚙️" titulo="Funciones" sub="Qué puede hacer esta cuenta y qué botones aparecen en su detalle." data="funciones"
+          <Seccion oculta={sinExtras} icono="⚙️" titulo="Funciones" sub="Qué puede hacer esta cuenta y qué botones aparecen en su detalle." data="funciones"
                    ancho plegable resumen={funciones.length ? funciones.join(' · ') : 'Ninguna prendida'}>
             <div className="grid gap-4 lg:grid-cols-2">
             <Grupo titulo="💰 Dinero">
@@ -587,7 +591,7 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
           </Seccion>
 
           {/* 8. 📝 NOTAS (ancho completo) */}
-          <Seccion icono="📝" titulo="Notas" sub="Lo que quieras recordar de esta cuenta." data="notas"
+          <Seccion oculta={sinExtras} icono="📝" titulo="Notas" sub="Lo que quieras recordar de esta cuenta." data="notas"
                    ancho plegable resumen={String(form.notas || '').trim() ? String(form.notas).trim().slice(0, 60) : 'Sin notas'}>
             <textarea className="input resize-none h-24" value={form.notas} onChange={setEvent('notas')}
                       aria-label="Notas" placeholder="Lo que quieras recordar de esta cuenta" />
@@ -630,8 +634,9 @@ const MONEDAS = [
  * arranca cerrado y muestra `resumen` en una línea; en la compu se ve siempre.
  * Plegado solo se ESCONDE: los campos siguen montados y nada se pierde.
  */
-function Seccion({ icono, titulo, sub = null, data, ancho = false, plegable = false, resumen = null, children }) {
+function Seccion({ icono, titulo, sub = null, data, ancho = false, plegable = false, resumen = null, oculta = false, children }) {
   const [abierta, setAbierta] = useState(!plegable)
+  if (oculta) return null // Analisador: sección que no aplica a una tarjeta en esta app
   const cabecera = (
     <span className="min-w-0 flex-1">
       <span className="block text-cuerpo font-semibold text-gray-900">{icono} {titulo}</span>
