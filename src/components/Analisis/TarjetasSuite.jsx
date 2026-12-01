@@ -79,6 +79,7 @@ import ModalResumenGlobal from './tarjetas/ModalResumenGlobal' // v2.457.0
 import ResumenEjecutivoTarjeta from './tarjetas/ResumenEjecutivoTarjeta' // v3.25.0
 import ModalCierres from './tarjetas/ModalCierres' // v2.457.0
 import ModalImportarCuotas from './tarjetas/ModalImportarCuotas' // v2.457.0
+import ModalLeerResumen from './tarjetas/ModalLeerResumen' // Analisador: lector sin IA
 import DetalleTarjeta from './tarjetas/DetalleTarjeta' // v2.457.0
 import CuerpoTarjeta from './tarjetas/CuerpoTarjeta' // v2.723.0
 export { ModalImportarCuotas }
@@ -414,6 +415,7 @@ export default function TarjetasSuite({ onVerAnalisis }) {
   // v2.40.0: análisis de resúmenes guardados por tarjeta
   const [analisisGuardados, setAnalisisGuardados] = useState([])
   const [importando, setImportando] = useState(null) // { analisis, tarjeta }
+  const [leyendoResumen, setLeyendoResumen] = useState(null) // Analisador: lector sin IA
 
   const cargarAnalisis = () => {
     if (!hogar?.id) return
@@ -1273,6 +1275,19 @@ export default function TarjetasSuite({ onVerAnalisis }) {
               </div>
             </div>
 
+            {/* Analisador: las dos cargas, a la vista (en el Gestor la carga vivía en ⋯ Más y el
+                resumen se importaba desde un análisis de IA guardado). */}
+            <div className="grid grid-cols-2 gap-2 px-4 pt-3" data-acciones-carga>
+              <button onClick={() => setRegistrando({ tarjeta: t })} data-cargar-gasto
+                      className="py-2 rounded-xl bg-brand-50 text-brand-700 text-aux font-semibold hover:bg-brand-100">
+                ➕ Cargar gasto
+              </button>
+              <button onClick={() => setLeyendoResumen(t)} data-importar-resumen
+                      className="py-2 rounded-xl bg-gray-100 text-gray-700 text-aux font-semibold hover:bg-gray-200">
+                📥 Importar resumen
+              </button>
+            </div>
+
             {/* v2.723.0: debajo del número, sobre blanco: qué viene, qué podés
                 seguir usando y de qué está hecho. Ver CuerpoTarjeta. */}
             <CuerpoTarjeta t={t} d={d} offCard={offCard} mesRes={mesRes} mesProx={mesProx} fCiclo={fCiclo}
@@ -1617,6 +1632,10 @@ export default function TarjetasSuite({ onVerAnalisis }) {
                      comprobantes={comprobantes} fmt={fmt}
                      onGuardar={guardarMinimoYTasas}
                      onClose={() => setMinimando(null)} />
+      )}
+      {leyendoResumen && (
+        <ModalLeerResumen tarjeta={leyendoResumen} onClose={() => setLeyendoResumen(null)}
+                          onContinuar={(analisis) => { const t2 = leyendoResumen; setLeyendoResumen(null); setImportando({ analisis, tarjeta: t2 }) }} />
       )}
       {importando && (
         <ModalImportarCuotas analisis={importando.analisis} tarjeta={importando.tarjeta}

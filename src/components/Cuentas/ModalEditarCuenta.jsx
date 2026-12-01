@@ -139,6 +139,32 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
 
   const esEfectivo = form.tipo === 'efectivo'
   const esCredito  = form.tipo === 'tarjeta_credito'
+  // Analisador: con una tarjeta (sinExtras) el formulario se arma más corto —Identidad e
+  // Identificación en UN bloque, y el tope del mes adentro de "Límite y deuda"—. Son los mismos
+  // campos del Gestor, sacados a fragmentos para no escribirlos dos veces.
+  const camposEmisor = (
+    <>
+      <div>
+        <label className="label">Banco / Emisor</label>
+        <input type="text" className="input" value={form.banco} onChange={setEvent('banco')}
+               placeholder="Banco Galicia, Santander, etc." />
+      </div>
+      <div>
+        <label className="label">Últimos 4 dígitos</label>
+        <input type="text" maxLength="4" className="input font-mono"
+               value={form.ultimosDigitos} onChange={setEvent('ultimosDigitos')}
+               placeholder="1234" />
+      </div>
+    </>
+  )
+  const camposTope = (
+    <CamposTope tope={form.tope} setTope={set('tope')}
+                topeMes={String(form.topes?.[mesActual] ?? '')}
+                setTopeMes={(v) => setForm(f => ({
+                  ...f, topes: conTopeDelMes(f, mesActual, v) }))}
+                mes={mesActual} id="tope-cuenta"
+                ayuda="Cuánta plata querés que salga por esta cuenta en el mes. Avisa, no bloquea — y no cuenta lo que movés a otra cuenta tuya." />
+  )
   const esBanco    = form.tipo === 'banco'
   const esAhorroTipo = form.tipo === 'ahorro' || form.tipo === 'inversion'
   const tipoInfo   = TIPOS_CUENTA.find(t => t.value === form.tipo)
@@ -226,11 +252,13 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
           <div className="grid gap-4 lg:grid-cols-2" data-grilla-cuenta>
 
           {/* 1. 🪪 IDENTIDAD */}
-          <Seccion icono="🪪" titulo="Identidad" sub="Qué cuenta es, de qué tipo y de quién." data="identidad">
+          <Seccion icono={sinExtras ? '💳' : '🪪'} titulo={sinExtras ? 'Tarjeta' : 'Identidad'}
+                   sub={sinExtras ? 'Cómo se llama, quién la emite y con qué dígitos se reconoce.' : 'Qué cuenta es, de qué tipo y de quién.'}
+                   data="identidad">
             <div>
               <label className="label" htmlFor="cuenta-nombre">Nombre *</label>
               <input id="cuenta-nombre" type="text" className="input" value={form.nombre} onChange={setEvent('nombre')}
-                     placeholder="Ej: Brubank principal" />
+                     placeholder={sinExtras ? 'Ej: Visa Galicia' : 'Ej: Brubank principal'} />
             </div>
             {!isEdit && miembros.length > 1 ? (
               <div>
@@ -254,13 +282,13 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
                 <p className="text-cuerpo text-gray-800">👤 {propietarioNombre}{form.propietario === user.uid ? ' (vos)' : ''}</p>
               </div>
             ) : null}
-            <div>
+            {sinExtras ? camposEmisor : (<div>
               <label className="label" htmlFor="cuenta-tipo">Tipo de cuenta</label>
               <select id="cuenta-tipo" className="input font-semibold" value={form.tipo} onChange={setEvent('tipo')}>
                 {TIPOS_CUENTA.map(t => <option key={t.value} value={t.value}>{t.icono} {t.label}</option>)}
               </select>
               <p className="text-nota text-gray-500 mt-1">Según el tipo se muestran los datos que le corresponden.</p>
-            </div>
+            </div>)}
           </Seccion>
 
           {/* 2. 🎨 APARIENCIA */}
@@ -350,21 +378,13 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
           {/* 2'. 💳 TARJETA — su propia configuración, sin mezclarla con la de un banco */}
           {esCredito && (
             <>
-              <Seccion icono="💳" titulo="Identificación" sub="Quién la emite y con qué dígitos se reconoce." data="tarjeta-identificacion">
-                <div>
-                  <label className="label">Banco / Emisor</label>
-                  <input type="text" className="input" value={form.banco} onChange={setEvent('banco')}
-                         placeholder="Banco Galicia, Santander, etc." />
-                </div>
-                <div>
-                  <label className="label">Últimos 4 dígitos</label>
-                  <input type="text" maxLength="4" className="input font-mono"
-                         value={form.ultimosDigitos} onChange={setEvent('ultimosDigitos')}
-                         placeholder="1234" />
-                </div>
+              <Seccion oculta={sinExtras} icono="💳" titulo="Identificación" sub="Quién la emite y con qué dígitos se reconoce." data="tarjeta-identificacion">
+                {camposEmisor}
               </Seccion>
 
-              <Seccion icono="💰" titulo="Límite y deuda" sub="Cuánto te prestan, cuánto debés hoy y en qué moneda." data="tarjeta-limite">
+              <Seccion icono="💰" titulo={sinExtras ? 'Límite, deuda y tope' : 'Límite y deuda'}
+                       sub={sinExtras ? 'Cuánto te prestan, cuánto debés hoy y cuánto querés gastar por mes.' : 'Cuánto te prestan, cuánto debés hoy y en qué moneda.'}
+                       data="tarjeta-limite">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="label">Límite</label>
@@ -393,6 +413,12 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
                     {MONEDAS.map(m => <option key={m.id} value={m.id}>{m.id} — {m.nombre}</option>)}
                   </select>
                 </div>
+                {sinExtras && (
+                  <div className="border-t border-gray-100 pt-3" data-tope-en-limite>
+                    <p className="label">🎯 Tope de gasto del mes</p>
+                    {camposTope}
+                  </div>
+                )}
               </Seccion>
 
               <Seccion icono="📅" titulo="Fechas" sub="Cuándo cierra y cuándo vence el resumen." data="tarjeta-fechas">
@@ -502,15 +528,10 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
           )}
 
           {/* 5. 🎯 LÍMITES — los mismos campos y la misma cuenta de siempre */}
-          <Seccion icono="🎯" titulo="Límites"
+          <Seccion oculta={sinExtras} icono="🎯" titulo="Límites"
                    sub="Cuánto querés que salga por esta cuenta en el mes. Vacío = usa el tope habitual, que continúa al mes siguiente." data="limites"
                    plegable resumen={form.topes?.[mesActual] ? `Este mes: ${formatMonto(Number(form.topes[mesActual]), form.moneda)}` : Number(form.tope) > 0 ? `Tope habitual: ${formatMonto(Number(form.tope), form.moneda)}` : 'Sin tope'}>
-            <CamposTope tope={form.tope} setTope={set('tope')}
-                        topeMes={String(form.topes?.[mesActual] ?? '')}
-                        setTopeMes={(v) => setForm(f => ({
-                          ...f, topes: conTopeDelMes(f, mesActual, v) }))}
-                        mes={mesActual} id="tope-cuenta"
-                        ayuda="Cuánta plata querés que salga por esta cuenta en el mes. Avisa, no bloquea — y no cuenta lo que movés a otra cuenta tuya." />
+            {camposTope}
           </Seccion>
 
           {/* 6. 🤖 RECONOCIMIENTO — solo muestra lo que ya usa la carga (detectores.js) */}

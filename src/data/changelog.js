@@ -5,6 +5,18 @@
 
 export const CHANGELOG = [
   {
+    version: '0.6.0',
+    fecha: '2026-12-01',
+    titulo: '📥 Importar el resumen del banco, sin IA · ➕ Cargar gasto a la vista',
+    cambios: [
+      { tipo: 'feat', texto: '📥 En cada tarjeta, "Importar resumen": subís el PDF que baja del home banking (o pegás el texto) y la app lo lee EN TU TELÉFONO, sin subirlo a ningún lado. Te muestra cuántas compras en 1 pago, cuotas, impuestos y devoluciones encontró, y si cierran con el total del resumen.' },
+      { tipo: 'feat', texto: '🔍 Después pasás a la misma conciliación del Gestor: qué ya estaba cargado, qué falta y qué no coincide. Tildás y se importa.' },
+      { tipo: 'mejora', texto: '➕ "Cargar gasto" ahora está a la vista en cada tarjeta, al lado de Importar resumen (antes estaba adentro de ⋯ Más).' },
+      { tipo: 'mejora', texto: '✂️ La tarjeta se carga en menos bloques: "Tarjeta" (nombre, banco y últimos 4 dígitos), "Límite, deuda y tope" y "Fechas". Ya no pregunta el tipo de cuenta.' },
+      { tipo: 'docs', texto: '📄 Por ahora el lector es genérico: anda con la mayoría de los PDFs digitales. Con un PDF de ejemplo de cada banco se le suma un lector afinado. No lee fotos ni escaneos.' },
+    ],
+  },
+  {
     version: '0.5.0',
     fecha: '2026-12-01',
     titulo: '🔐 Candado: PIN, huella o Face ID',

@@ -38,13 +38,23 @@ anual, grupos de tarjetas.
 - `config/acceso.js`: sin lista de mails (entra cualquier Google verificado).
 - `services/hogarService.js` → `obtenerHogarDelUsuario`: hogar = `hogares/{uid}`, se crea solo.
 - `TarjetasSuite.jsx`: sin "📸 Subir comprobante" (IA); "Cargar un gasto acá" abre la carga a mano.
-- `ModalEditarCuenta.jsx`: prop `tipoInicial`; con una tarjeta no muestra Resumen, Reconocimiento,
-  Funciones ni Notas (`sinExtras`, prop `oculta` de `Seccion`). Los datos guardados se conservan.
+- `ModalEditarCuenta.jsx`: prop `tipoInicial`; con una tarjeta (`sinExtras`) no muestra Tipo de cuenta,
+  Resumen, Reconocimiento, Funciones ni Notas (prop `oculta` de `Seccion`); Identidad + Identificación
+  van juntas ("💳 Tarjeta", fragmento `camposEmisor`) y el tope del mes va dentro de "Límite, deuda y
+  tope" (fragmento `camposTope`). Los datos guardados se conservan.
 - `firestore.rules`: reescritas para hogar = uid (sin `get()`/`exists()`: más baratas).
 - `UI/ModalNovedades.jsx`: sin la solapa de bitácora ni el panel de actualización. El número de
   versión va en el encabezado de `paginas/Inicio.jsx` (como el Layout del Gestor).
 - 🔐 Candado del Gestor tal cual (`UI/BloqueoApp`, `UI/AjustesCandado`, `utils/bloqueo.js`,
   `services/reverificar.js`): se configura por dispositivo desde ⚙️ Ajustes (`componentes/ModalAjustes.jsx`),
   y `BloqueoApp` envuelve `paginas/Inicio.jsx`.
+- 📥 Lector de resúmenes SIN IA (`utils/lectorResumen/`): `pdfTexto.js` saca el texto del PDF en el
+  navegador (pdf.js 3.x: el 4.x usa `Promise.withResolvers`, que falta en iPhones viejos) y rearma
+  los renglones por altura; `generico.js` arma el MISMO "análisis" que armaba la IA del Gestor
+  (`PROMPT_ANALISIS`), así `ModalImportarCuotas` se usa tal cual. `index.js` prueba primero los
+  lectores por banco (`LECTORES_POR_BANCO`, vacío hasta tener PDFs de ejemplo) y si no, el genérico.
+  Pantalla: `Analisis/tarjetas/ModalLeerResumen.jsx` (botón "📥 Importar resumen" de cada tarjeta).
+  ⚠️ Como en el Gestor, las devoluciones del resumen NO se importan como movimientos: el importador
+  las usa para detectar anuladas, y quedan como diferencia en la conciliación.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

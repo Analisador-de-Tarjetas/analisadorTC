@@ -36,7 +36,8 @@ proyecto `analisadordetarjetas-d84ca`), deploy en Vercel con autodeploy en cada 
   caché persistente, fusible `utils/fusibleLecturas.js`). NUNCA `getDocs` de colecciones en
   pantallas ni relecturas en `focus`/`visibilitychange`.
 - Probar en la app real: `VITE_EMULADOR=1 npx vite` + `npx firebase emulators:start --only
-  auth,firestore --project demo-analisador`; en la consola, `__entrarDePrueba('a@gmail.com')`
+  auth,firestore --project analisadordetarjetas-d84ca` (el mismo id que usa la app, así los datos
+  se ven por REST en el emulador; las reglas se aplican igual); en la consola, `__entrarDePrueba('a@gmail.com')`
   entra sin ventana de Google. Ese gancho no existe en el build de producción.
 - Rutas con `React.lazy`. Tipografía de 4 escalones: `text-nota/aux/cuerpo/titulo`.
   Botones `py-2` mínimo. Un rol = un color.
