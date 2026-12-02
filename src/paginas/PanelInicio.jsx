@@ -10,7 +10,7 @@ import { useOcultarSaldos, enmascarar } from '../hooks/useOcultarSaldos'
 import { formatMonto } from '../utils/dinero'
 import { mesLabel } from '../utils/tarjetas'
 import { mesCortoKey } from '../utils/fechasMes'
-import { panelDelMes } from '../utils/panelInicio'
+import { panelDelMes, vencimientoDelMes, categoriasDelMes } from '../utils/panelInicio'
 import { cuotasContraInflacion } from '../utils/cuotasInflacion'
 import { suscripcionesDe } from '../utils/suscripciones'
 import { proyeccion } from '../utils/proyeccionTarjetas'
@@ -57,9 +57,16 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
   // 📅 Lo que viene: comprometido + estimado según los últimos 3 / 6 / 12 resúmenes
   const [historia, setHistoria] = useRecordado('analisador_historia', 3)
   const [soloComprometido, setSoloComprometido] = useRecordado('analisador_solo_comprometido', false)
-  const [mesVer, setMesVer] = useState(null)
+  // UN mes elegido para todo el Inicio: las flechas de arriba y las barras de "Lo que viene" lo mueven,
+  // y el recuadro, el detalle del mes y "En qué se te va" lo siguen (0 = el resumen de ahora)
+  const [off, setOff] = useState(0)
   const proy = useMemo(() => proyeccion(tarjetas, comprobantes, indices, { historia: Number(historia) || 3, horizonte: soloComprometido ? 12 : 6 }),
     [tarjetas, comprobantes, indices, historia, soloComprometido])
+  const maxOff = Math.max(0, proy.meses.length - 1)
+  const mesSel = sumarMeses(p.mes, Math.min(off, maxOff))
+  const mesProy = proy.meses.find(x => x.mes === mesSel) || null
+  const vSel = useMemo(() => vencimientoDelMes(tarjetas, comprobantes, mesSel), [tarjetas, comprobantes, mesSel])
+  const catSel = useMemo(() => categoriasDelMes(tarjetas, comprobantes, mesSel), [tarjetas, comprobantes, mesSel])
   const fmt = (m) => oculto ? enmascarar(formatMonto(m, 'ARS')) : formatMonto(m, 'ARS')
   const nombreCat = (v) => categorias.find(c => c.value === v)?.label || (v === 'otro' ? '📌 Sin categoría' : v)
 
@@ -91,11 +98,30 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
 
   return (
     <div className="space-y-4" data-panel-inicio>
-      {/* 1. ESTE MES */}
-      <button type="button" onClick={() => onIr('tarjetas')}
-              className="w-full text-left rounded-2xl p-4 text-white shadow-lg"
-              style={{ background: 'linear-gradient(135deg, #6d28d9 0%, #0f172a 140%)' }} data-panel-mes>
-        <p className="text-aux uppercase tracking-widest opacity-75">💳 Este mes pagás · {mesLargo(p.mes)}</p>
+      {/* 1. EL MES ELEGIDO (con la barra de meses) */}
+      <div className="w-full text-left rounded-2xl p-4 text-white shadow-lg"
+           style={{ background: 'linear-gradient(135deg, #6d28d9 0%, #0f172a 140%)' }} data-panel-mes>
+        <div className="flex items-center justify-between gap-2" data-barra-meses-inicio>
+          <button type="button" onClick={() => setOff(o => Math.max(0, o - 1))} disabled={off === 0} aria-label="Mes anterior"
+                  className="w-10 h-10 rounded-xl bg-white/15 text-titulo disabled:opacity-30">‹</button>
+          <div className="text-center min-w-0">
+            <p className="text-cuerpo font-semibold truncate">{mesLargo(mesSel)}</p>
+            <p className="text-nota opacity-75">{off === 0 ? 'el resumen de ahora' : off === 1 ? 'el próximo resumen' : `dentro de ${off} meses`}</p>
+          </div>
+          <button type="button" onClick={() => setOff(o => Math.min(maxOff, o + 1))} disabled={off >= maxOff} aria-label="Mes siguiente"
+                  className="w-10 h-10 rounded-xl bg-white/15 text-titulo disabled:opacity-30">›</button>
+        </div>
+        {off > 0 && mesProy ? (<>
+          <p className="text-aux uppercase tracking-widest opacity-75 mt-3">💳 {soloComprometido ? 'Ya comprometido' : 'Pagarías'} · {mesLargo(mesSel)}</p>
+          <p className="text-4xl font-bold leading-none mt-1.5 tabular-nums">{soloComprometido ? '' : '~'}{fmt(soloComprometido ? mesProy.comprometido : mesProy.total)}</p>
+          {!soloComprometido && mesProy.estimado > 0 && (
+            <p className="text-aux opacity-85 mt-2">{fmt(mesProy.comprometido)} ya comprometido + ~{fmt(mesProy.estimado)} si seguís como venís</p>
+          )}
+          <p className="text-aux opacity-85 mt-1">
+            {vSel ? <>📅 Vence el {dia(vSel.vence)} · {vSel.nombre}</> : mesProy.comprometido > 0 ? '📅 Sin día de vencimiento cargado' : 'Todavía no hay nada cargado para este resumen'}
+          </p>
+        </>) : (<>
+        <p className="text-aux uppercase tracking-widest opacity-75 mt-3">💳 Este mes pagás · {mesLargo(p.mes)}</p>
         <p className="text-4xl font-bold leading-none mt-1.5 tabular-nums">{fmt(p.aPagar)}</p>
         <p className="text-aux opacity-85 mt-2">
           {p.proximoVencimiento
@@ -113,7 +139,9 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
             ))}
           </div>
         )}
-      </button>
+        </>)}
+        <button type="button" onClick={() => onIr('tarjetas')} className="mt-3 text-aux font-semibold text-white/90 py-1">Ver mis tarjetas ›</button>
+      </div>
 
       {!p.hayMovimientos && (
         <div className="card p-4 text-center space-y-2" data-panel-sin-movs>
@@ -128,7 +156,7 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
       {p.hayMovimientos && (() => {
         const ms = proy.meses
         const max = Math.max(1, ...ms.map(x => soloComprometido ? x.comprometido : x.total))
-        const elegido = ms.find(x => x.mes === mesVer) || (soloComprometido ? null : ms[Math.min(3, ms.length - 1)])
+        const elegido = ms.find(x => x.mes === mesSel) || null
         const aprox = proy.historia.conDatos < proy.historia.pedida
         return (
           <Bloque icono="📅" titulo="Lo que viene"
@@ -145,7 +173,7 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
                   {n} meses
                 </button>
               ))}
-              <button onClick={() => { setSoloComprometido(v => !v); setMesVer(null) }} aria-pressed={!!soloComprometido} data-solo-comprometido
+              <button onClick={() => { setSoloComprometido(v => !v); setOff(0) }} aria-pressed={!!soloComprometido} data-solo-comprometido
                       className={`ml-auto px-2.5 py-2 rounded-full text-nota font-semibold border ${soloComprometido
                         ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200'}`}>
                 {soloComprometido ? '✓ ' : ''}Solo lo comprometido
@@ -157,7 +185,7 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
                 const hE = soloComprometido ? 0 : Math.round(x.estimado / max * 100)
                 const activo = elegido?.mes === x.mes
                 return (
-                  <button key={x.mes} type="button" onClick={() => setMesVer(x.mes)} data-mes-proy={x.mes}
+                  <button key={x.mes} type="button" onClick={() => setOff(i)} data-mes-proy={x.mes}
                           className="flex-1 flex flex-col items-center justify-end h-full min-w-0"
                           title={`${mesLargo(x.mes)}: ${fmt(soloComprometido ? x.comprometido : x.total)}`}>
                     {hE > 0 && (
@@ -300,11 +328,11 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
       )}
 
       {/* 5. EN QUÉ SE TE VA */}
-      {p.categorias.length > 0 && (
-        <Bloque icono="🏷️" titulo="En qué se te va" sub={`El resumen de ${mesLargo(p.mes)}, por categoría`}
+      {catSel.length > 0 && (
+        <Bloque icono="🏷️" titulo="En qué se te va" sub={off === 0 ? `El resumen de ${mesLargo(p.mes)}, por categoría` : `Lo ya comprometido para ${mesLargo(mesSel)}, por categoría`}
                 accion={<button onClick={() => onIr('movimientos')} className="text-aux font-semibold text-brand-700 py-2 whitespace-nowrap">Ver todo ›</button>}>
           <ul className="space-y-2" data-categorias>
-            {p.categorias.slice(0, 5).map(c => (
+            {catSel.slice(0, 5).map(c => (
               <li key={c.categoria}>
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-aux text-gray-800 truncate">{nombreCat(c.categoria)}</span>

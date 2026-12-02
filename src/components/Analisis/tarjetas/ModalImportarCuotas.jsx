@@ -736,6 +736,12 @@ export default function ModalImportarCuotas({ analisis, tarjeta, onClose, ctx })
         }
         // Analisador: el pago mínimo (y las tasas, si el resumen las trae) quedan en la tarjeta,
         // como si se hubieran cargado en "Pago mínimo y tasas"
+        // Analisador: si a la tarjeta le falta el día de cierre o de vencimiento, sale del resumen
+        const diaDe = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(String(iso || '')) ? Number(String(iso).slice(8, 10)) : null)
+        const faltan = {}
+        if (!(Number(tarjeta.diaCierre) >= 1) && diaDe(analisis.cierre)) faltan.diaCierre = diaDe(analisis.cierre)
+        if (!(Number(tarjeta.diaVencimiento) >= 1) && diaDe(analisis.vencimiento)) faltan.diaVencimiento = diaDe(analisis.vencimiento)
+        if (Object.keys(faltan).length && ctx.editarCuenta) await ctx.editarCuenta(tarjeta.id, faltan)
         if (Number(analisis.pago_minimo) > 0 && ctx.editarCuenta) {
           const fin = analisis.financiacion || {}
           await ctx.editarCuenta(tarjeta.id, {

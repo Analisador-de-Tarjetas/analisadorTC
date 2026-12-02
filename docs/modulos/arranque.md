@@ -133,5 +133,8 @@ anual, grupos de tarjetas.
   muestran Vence / Pago mínimo en vez de Pagado / Falta pagar y no muestran la puntualidad. Test del Gestor ajustado.
 - ⚙️ Renglón (v0.17.0, `DetalleTarjeta` con `simple`): `BotonMenuRenglon` → `MenuDelRenglon` (estado `menuDe` en el
   detalle, para que no se cierre al redibujar) + `SellosDelRenglon` en lugar de `AccionesDeControl`.
+- ‹ › Barra de meses del Inicio (v0.18.0): `off` en `PanelInicio` es el ÚNICO mes elegido (flechas del recuadro,
+  barras de "Lo que viene" y "En qué se te va"); mes futuro = `proyeccion().meses` + `vencimientoDelMes` +
+  `categoriasDelMes` (utils/panelInicio.js). Importar completa `diaCierre`/`diaVencimiento` si faltan.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

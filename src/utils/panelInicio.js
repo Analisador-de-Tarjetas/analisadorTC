@@ -134,3 +134,39 @@ export function panelDelMes(tarjetas = [], comprobantes = [], { hoy = new Date()
     hayMovimientos: ts.some(t => comprasDe(t, comprobantes).length > 0),
   }
 }
+
+/**
+ * Analisador: el vencimiento MÁS CERCANO de un resumen `mes` entre las tarjetas que tienen algo en ese
+ * resumen (para la barra de meses del Inicio). @returns { id, nombre, vence, dias } | null
+ */
+export function vencimientoDelMes(tarjetas = [], comprobantes = [], mes, { hoy = new Date() } = {}) {
+  const ts = (tarjetas || []).filter(esTarjeta)
+  return ts.map(t => {
+    if (!(datosDeMes(t, comprobantes, mes).totalEsteMes > 0)) return null
+    const f = fechasResumen(mes, t.diaCierre, t.diaVencimiento, t.fechasResumenOverride?.[mes])
+    return f?.vence ? { id: t.id, nombre: t.nombre, vence: dateAIso(f.vence), dias: diasEntre(hoy, f.vence) } : null
+  }).filter(Boolean).sort((a, b) => a.vence.localeCompare(b.vence))[0] || null
+}
+
+/** Analisador: las categorías de lo que cae en el resumen `mes`, contra el resumen anterior. */
+export function categoriasDelMes(tarjetas = [], comprobantes = [], mes) {
+  const ts = (tarjetas || []).filter(esTarjeta)
+  const porCat = (m) => {
+    const acc = {}
+    ts.forEach(t => {
+      (datosDeMes(t, comprobantes, m).cuotasEsteMes || []).forEach(q => {
+        const k = q.comp?.categoria || 'otro'
+        acc[k] = (acc[k] || 0) + q.montoCuota
+      })
+    })
+    return acc
+  }
+  const ahora = porCat(mes), antes = porCat(sumarMeses(mes, -1))
+  const total = Object.values(ahora).reduce((a, v) => a + v, 0)
+  return Object.entries(ahora).map(([categoria, v]) => {
+    const anterior = r2(antes[categoria] || 0)
+    return { categoria, total: r2(v), anterior, pct: total > 0 ? Math.round(v / total * 100) : 0,
+             variacion: anterior > 0 ? Math.round((v - anterior) / anterior * 100) : null }
+  }).sort((a, b) => b.total - a.total)
+}
+

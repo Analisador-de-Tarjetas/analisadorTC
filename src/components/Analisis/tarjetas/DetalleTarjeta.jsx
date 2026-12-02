@@ -637,7 +637,8 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
         <div className="space-y-2">
           {/* v2.332.0: sin día de cierre no hay corrimiento posible — todo lo que
               comprás entra en el resumen del mes, aunque ese resumen ya haya cerrado */}
-          {!(Number(tarjeta.diaCierre) >= 1) && (
+          {/* Analisador: si ESTE mes ya tiene sus fechas (Cierres y fechas), no se dice que no se sabe */}
+          {!(Number(tarjeta.diaCierre) >= 1) && !tarjeta.fechasResumenOverride?.[mesKey]?.cierre && (
             <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
               <p className="text-aux font-semibold text-amber-900">📅 No sé qué día cierra esta tarjeta</p>
               <p className="text-aux text-amber-700 leading-relaxed mt-0.5">

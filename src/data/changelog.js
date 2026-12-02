@@ -5,6 +5,17 @@
 
 export const CHANGELOG = [
   {
+    version: '0.18.0',
+    fecha: '2026-12-02',
+    titulo: '‹ › Recorré los próximos meses desde el Inicio',
+    cambios: [
+      { tipo: 'feat', texto: '‹ › El recuadro de arriba del Inicio tiene flechas: pasá al mes que viene y te dice cuánto pagarías ("$X ya comprometido + ~$Y si seguís como venís") y cuándo vence.' },
+      { tipo: 'mejora', texto: '🔗 Las flechas, las barras de "Lo que viene" y "En qué se te va" van juntas: elegís un mes en cualquiera y todo muestra ese mes.' },
+      { tipo: 'fix', texto: '📅 Al importar un resumen, si a la tarjeta le faltaba el día de cierre o de vencimiento, se completa solo con lo que dice el resumen.' },
+      { tipo: 'fix', texto: '🔕 El aviso "No sé qué día cierra esta tarjeta" ya no aparece si ese mes tiene sus fechas cargadas.' },
+    ],
+  },
+  {
     version: '0.17.0',
     fecha: '2026-12-02',
     titulo: '🧠 El Resumen ejecutivo habla de análisis, no de pagos · ⚙️ un botón por compra',

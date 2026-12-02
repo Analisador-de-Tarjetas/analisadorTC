@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { panelDelMes } from '../panelInicio'
+import { panelDelMes, vencimientoDelMes, categoriasDelMes } from '../panelInicio'
 import { datosDeMes } from '../tarjetas'
 
 // Hoy: 2 de diciembre de 2026. Visa cierra el 20 y vence el 5.
@@ -56,3 +56,18 @@ describe('panel de inicio', () => {
     expect(vacio).toMatchObject({ hayDatos: false, aPagar: 0, deudaTotal: 0, libreDelTodo: null, proximoVencimiento: null })
   })
 })
+
+describe('otros meses (barra de meses del Inicio)', () => {
+  it('el vencimiento más cercano de un resumen futuro, entre las tarjetas que tienen algo ahí', () => {
+    // enero: heladera (Visa, vence 05/01) y zapatillas (Naranja, vence 10/01)
+    expect(vencimientoDelMes([visa, naranja], movs, '2027-01', { hoy: HOY })).toEqual({ id: 'v', nombre: 'Visa', vence: '2027-01-05', dias: 34 })
+    // abril: solo la heladera
+    expect(vencimientoDelMes([visa, naranja], movs, '2027-04', { hoy: HOY })).toMatchObject({ id: 'v', vence: '2027-04-05' })
+    expect(vencimientoDelMes([visa, naranja], movs, '2027-09', { hoy: HOY })).toBe(null)
+  })
+  it('las categorías del mes que se elija, y del mes de ahora igual que el panel', () => {
+    expect(categoriasDelMes([visa, naranja], movs, '2027-01').map(c => [c.categoria, c.total])).toEqual([['hogar', 20000], ['ropa', 15000]])
+    expect(categoriasDelMes([visa, naranja], movs, '2026-12')).toEqual(panelDelMes([visa, naranja], movs, { hoy: HOY }).categorias)
+  })
+})
+
