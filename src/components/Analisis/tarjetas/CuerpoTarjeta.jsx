@@ -75,7 +75,7 @@ export default function CuerpoTarjeta({
   onDetalle, onDeuda, onLimite, onTopes, onExplicar,
   // v2.726.0: la card de TODAS juntas (ModalResumenGlobal) no tiene un ciclo
   // único —cada tarjeta cierra otro día— ni su propio "¿de dónde salen?".
-  sinCiclo = false, textoDetalle = 'Ver por plan de cuotas ›',
+  sinCiclo = false, textoDetalle = 'Ver por plan de cuotas ›', sinDetalle = false,
   // v2.948.0: con el detalle del resumen abierto (tocaste "Vence ese mes"),
   // qué viene / qué podés usar / de qué está compuesto se pliegan solos: el
   // detalle ya lo dice y la card no empuja la lista para abajo. Plegar solo
@@ -261,10 +261,11 @@ export default function CuerpoTarjeta({
 
       {/* Nivel 3: dónde está el detalle. Chico, al final, juntos. */}
       <div className={`flex flex-wrap items-center justify-between gap-x-4 ${plegado ? '' : 'border-t border-gray-100 pt-1'}`}>
-        <button type="button" onClick={() => onDetalle(t, 'mes', offCard)}
+        {/* Analisador: en la vista de una tarjeta el detalle ya está abierto abajo */}
+        {!sinDetalle && <button type="button" onClick={() => onDetalle(t, 'mes', offCard)}
                 className="text-aux font-semibold text-brand-700 hover:text-brand-800 py-2">
           {textoDetalle}
-        </button>
+        </button>}
         {onExplicar && <button type="button" onClick={() => onExplicar(t)}
                 className="text-aux text-gray-500 hover:text-gray-700 underline py-2">
           ℹ️ ¿De dónde salen estos números?

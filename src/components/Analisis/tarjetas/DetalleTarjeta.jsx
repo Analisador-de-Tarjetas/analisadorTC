@@ -224,7 +224,23 @@ export function ModalElegirResumen({ comp, tarjeta, fmt = (v) => String(v), onEl
   )
 }
 
-export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado, onBorrarImportados, onDestildarControlados, onGuardarConcepto, onGuardarCampos, onGuardarFechas, onEditarGasto, onEliminarGasto, onCrearGrupos, onGuardarPunteo, tabInicial = 'mes', mesInicial = 0, filtroInicial = 'todas', verFechas = false, onCerrarFechas }) {
+// Analisador: en la vista simple, la caja del total con "de qué está hecho" y la comparación contra los
+// meses anteriores queda PLEGADA (es análisis, no algo de todos los días). Fuera de ella, igual que siempre.
+function PlegadoSiSimple({ simple, children }) {
+  if (!simple) return children
+  return (
+    <details className="rounded-xl border border-gray-200 bg-white" data-comparar-meses>
+      <summary className="cursor-pointer select-none px-3 py-2.5 text-aux font-semibold text-gray-700">
+        📊 Comparar con meses anteriores y ver de qué está hecho
+      </summary>
+      <div className="p-2 pt-0">{children}</div>
+    </details>
+  )
+}
+
+export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado, onBorrarImportados, onDestildarControlados, onGuardarConcepto, onGuardarCampos, onGuardarFechas, onEditarGasto, onEliminarGasto, onCrearGrupos, onGuardarPunteo, tabInicial = 'mes', mesInicial = 0, filtroInicial = 'todas', verFechas = false, onCerrarFechas, simple = false }) {
+  // Analisador: `simple` = la vista tranquila de UNA tarjeta (sin solapas, sin la barra de mes —la de la
+  // cabecera manda—, sin los chips de Tipo —filtra la composición de arriba— y el total en una línea).
   // v2.379.0: con qué criterio se corta la lista. 'plan' es lo de siempre (lo
   // que decide el banco: 1 pago, 3×, FLEX, cargos); 'grupo' son tus etiquetas.
   const { hogar: hogarDet } = useHogar()
@@ -542,7 +558,12 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
   return (
     <div className="px-4 pb-4 space-y-3">
       {/* Selector de vista */}
-      <div className="flex gap-1 p-1 bg-gray-100 rounded-lg w-fit flex-wrap">
+      {simple && tab === 'todos' && (
+        <button onClick={() => setTab('mes')} className="py-2 text-aux font-semibold text-brand-700" data-volver-cuotas>
+          ← Volver a las cuotas del resumen
+        </button>
+      )}
+      <div className={`${simple ? 'hidden' : 'flex'} gap-1 p-1 bg-gray-100 rounded-lg w-fit flex-wrap`}>
         <button onClick={() => setTab('mes')}
                 className={`px-3 py-2 rounded-md text-aux font-medium transition-all ${
                   tab === 'mes' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
@@ -563,8 +584,8 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
               <p className="text-aux font-semibold text-amber-900">📅 No sé qué día cierra esta tarjeta</p>
               <p className="text-aux text-amber-700 leading-relaxed mt-0.5">
                 Sin el día de cierre, lo que comprás hoy entra en el resumen de este mes aunque
-                el resumen ya haya cerrado. Cargalo en Admin → Mis cuentas (o poné las fechas
-                exactas del mes en ⋯ → 📅 Fechas) y cada compra se acomoda sola.
+                el resumen ya haya cerrado. Cargalo en ⋯ Más → ✏️ Editar la tarjeta (o poné las fechas
+                exactas del mes en ⋯ Más → 🔒 Cierres y fechas) y cada compra se acomoda sola.
               </p>
             </div>
           )}
@@ -585,7 +606,7 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
                 </div>
                 {sinBase && (
                   <p className="text-aux text-amber-200/90">
-                    💡 Cargá el día de cierre en Admin → Mis cuentas para el cálculo automático, o poné las fechas exactas acá abajo.
+                    💡 Cargá el día de cierre en ⋯ Más → ✏️ Editar la tarjeta para el cálculo automático, o poné las fechas exactas acá abajo.
                   </p>
                 )}
                 <div className="grid grid-cols-2 gap-2">
@@ -620,13 +641,13 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
               markup propio, otro tamaño de flecha y —lo que se notaba de
               verdad— sin nombre accesible, así que un lector de pantalla leía
               "‹" y nada más. Es `<BarraMeses>`, la misma de la card. */}
-          <BarraMeses offset={mesOffset}
+          {!simple && <BarraMeses offset={mesOffset}
                       onOffset={setMesOffset}
                       onCentro={() => setMesOffset(0)}
                       label={<span className="capitalize">{mesLabel(mesKey)}</span>}
                       subLabel={`${mesOffset === 0 ? 'resumen actual'
                                   : mesOffset > 0 ? 'resumen futuro' : 'resumen pasado'}`
-                                + ` · ${cuotasDelMes.length} ${cuotasDelMes.length === 1 ? 'cuota' : 'cuotas'}`} />
+                                + ` · ${cuotasDelMes.length} ${cuotasDelMes.length === 1 ? 'cuota' : 'cuotas'}`} />}
 
           {/* v2.50.0: el próximo resumen incluye lo que compraste este mes */}
           {mesKey === sumarMeses(hoyMes(), 1) && comprasDelMes.length > 0 && (
@@ -642,7 +663,7 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
           {/* v2.723.0: el TIPO, a la vista. Es el mismo filtro que ya movían
               las líneas del desglose y los tiles por plan (un solo estado,
               `filtroCuotas`): tocar cualquiera de los tres se ve acá. */}
-          <div className="flex items-center gap-1.5 overflow-x-auto -mx-1 px-1 pb-0.5"
+          {!simple && (<div className="flex items-center gap-1.5 overflow-x-auto -mx-1 px-1 pb-0.5"
                role="group" aria-label="Filtrar por tipo">
             <span className="text-nota uppercase tracking-wide text-gray-500 flex-shrink-0">Tipo</span>
             {[['todas', 'Todos'], ['unpago', '🧾 1 pago'], ['cuotas', '💳 Cuotas'], ['flex', '🍊 FLEX'], ['cargo', '🏦 Cargos']].map(([id, label]) => (
@@ -654,10 +675,42 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
                 {label}
               </button>
             ))}
-          </div>
+          </div>)}
+
+          {/* Analisador: en la vista simple, el filtro activo, "ver todo" y "más filtros" en UNA línea,
+              y el total como título de la lista */}
+          {simple && (
+            <div className="space-y-1.5" data-filtro-simple>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-cuerpo font-semibold text-gray-900 min-w-0">
+                  📋 Cuotas de {mesLabel(mesKey)}
+                  <span className="block text-aux font-normal text-gray-500">
+                    {hayFiltro ? `${cuotasVisibles.length} de ${cuotasDelMes.length}` : `${cuotasDelMes.length}`} · {fmt(hayFiltro ? totalVisible : totalDelMes, tarjeta.moneda)}
+                    {!hayFiltro && creditos.total > 0 ? ` (con −${fmt(creditos.total, tarjeta.moneda)} de reintegros)` : ''}
+                  </span>
+                </p>
+                <button onClick={() => setShowFiltros(true)} className="text-aux font-semibold text-brand-700 py-2 whitespace-nowrap">🔍 Más filtros</button>
+              </div>
+              {hayFiltro && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[
+                    (typeof filtroCuotas === 'number'
+                      ? (filtroCuotas === 1 ? '🧾 Solo 1 pago' : `Solo ${filtroCuotas} cuotas`)
+                      : (filtroCuotas !== 'todas' ? { cuotas: '💳 Solo en cuotas', unpago: '🧾 Solo 1 pago', ultima: '🔚 Última cuota', nuevas: '🛒 Compras de este mes', flex: '🍊 Solo FLEX', cargo: '🏦 Intereses y cargos' }[filtroCuotas] || filtroCuotas : null)),
+                    filtroComercio && `🏪 ${filtroComercio}`,
+                    soloSinControlar && '☐ Sin controlar',
+                  ].filter(Boolean).map((a, i) => (
+                    <span key={i} className="px-2.5 py-1.5 rounded-full text-aux font-medium bg-brand-50 text-brand-700">{a}</span>
+                  ))}
+                  <button onClick={() => { setFiltroCuotas('todas'); setFiltroComercio(null); setSoloSinControlar(false) }}
+                          className="px-2.5 py-1.5 rounded-full text-aux font-medium text-gray-600 border border-gray-200" data-ver-todo>✕ Ver todo</button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* v2.62.0: botón Filtros arriba a la derecha del tile del total */}
-          <div className="flex items-center justify-between gap-2">
+          <div className={`${simple ? 'hidden' : 'flex'} items-center justify-between gap-2`}>
             <div className="flex flex-wrap gap-1.5 min-w-0">
               {!hayFiltro
                 ? <span className="text-aux text-gray-500">Sin filtros</span>
@@ -687,6 +740,7 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
             // v2.307.0: el desglose sale del MES COMPLETO, no de lo filtrado
             const desglose = desgloseResumen(cuotasDelMes)
             return (
+          <PlegadoSiSimple simple={simple}>
           <div className="p-3.5 sm:p-4 bg-brand-50/60 border border-brand-100 text-gray-900 rounded-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -833,6 +887,7 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
               )
             })()}
           </div>
+          </PlegadoSiSimple>
             )
           })()}
 
@@ -1021,7 +1076,7 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
                     {/* v2.773.0: el plan contra los resúmenes de atrás. Solo
                         por plan y sin filtros: con un filtro el subtotal es de
                         una parte y la comparación sería del plan entero. */}
-                    {!usarGrupos && cuotasVisibles.length === cuotasDelMes.length && comparacionPlanesT?.anterior && (() => {
+                    {!simple && !usarGrupos && cuotasVisibles.length === cuotasDelMes.length && comparacionPlanesT?.anterior && (() => {
                       const fila = comparacionPlanesT.filas.find(x => x.id === sec.clave)
                       return fila ? (
                         <div className="px-2.5 -mt-0.5 mb-1.5" data-comparacion-plan={sec.clave}>
@@ -1263,6 +1318,12 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
 
       {/* v2.49.0: resumen cronológico completo — gastos y pagos mezclados,
           ordenados por fecha y hora, con plan, valor de cuota, total y descripción */}
+      {simple && tab === 'mes' && (
+        <button onClick={() => setTab('todos')} data-todos-los-movimientos
+                className="w-full py-2 rounded-xl border border-gray-200 bg-white text-aux font-semibold text-gray-700 hover:border-brand-300">
+          🧾 Todos los movimientos de la tarjeta ({gastos.length + pagos.length})
+        </button>
+      )}
       {tab === 'todos' && (() => {
         // v2.50.0: cronológico puro — lo del mes en curso o del resumen vive en 📅 Resumen
         // v2.57.0: orden cronológico ASCENDENTE (menor a mayor) para cruzar

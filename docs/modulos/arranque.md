@@ -122,5 +122,10 @@ anual, grupos de tarjetas.
 - 🎉 Aviso de versión (v0.15.1): `components/UI/AvisoVersion.jsx` y `utils/versionApp.js` del Gestor (con su
   test); `vite.config.js` escribe `version.json` en cada build. Mira al abrir, cada hora y al volver a la
   app. Cambios: abajo de todo (sin barra de navegación) y botón "🔄 Actualizar ahora" de ancho completo.
+- 🧘 Vista tranquila de una tarjeta (v0.16.0): con `detalleDe`, el detalle se abre de entrada (`verDetalle`) y no
+  se cierra (tocar el mismo filtro lo saca); `DetalleTarjeta` con `simple`: sin solapas, sin `BarraMeses` (manda
+  la de la cabecera), sin chips de Tipo (filtra la composición de `CuerpoTarjeta`, que con `detalleDe` no se
+  pliega), total en una línea (`data-filtro-simple`), la caja "de qué está hecho" en `PlegadoSiSimple`, sin las
+  comparaciones por plan, "Todos los movimientos" al pie y el Resumen ejecutivo al final.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

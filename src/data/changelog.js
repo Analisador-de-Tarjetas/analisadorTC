@@ -5,6 +5,17 @@
 
 export const CHANGELOG = [
   {
+    version: '0.16.0',
+    fecha: '2026-12-02',
+    titulo: '🧘 La vista de una tarjeta, tranquila',
+    cambios: [
+      { tipo: 'mejora', texto: '🧘 Al abrir una tarjeta, las cuotas del resumen ya están abiertas abajo. Una sola barra de meses (la de arriba), sin solapas ni filtros repetidos.' },
+      { tipo: 'mejora', texto: '🧩 "De qué está compuesto" es el filtro: tocá 1 pago, En cuotas, FLEX o Intereses y la lista muestra solo eso. Tocalo otra vez (o "✕ Ver todo") para ver todo. Los filtros finos, en 🔍 Más filtros.' },
+      { tipo: 'mejora', texto: '📋 El total va en una línea arriba de la lista ("Cuotas de diciembre · 4 · $112.000"). La comparación con meses anteriores quedó plegada en "📊 Comparar con meses anteriores".' },
+      { tipo: 'mejora', texto: '🧠 El Resumen ejecutivo va al final, después de las cuotas. Y "Todos los movimientos de la tarjeta" quedó como un botón al pie.' },
+    ],
+  },
+  {
     version: '0.15.1',
     fecha: '2026-12-02',
     titulo: '🎉 Aviso de versión nueva',

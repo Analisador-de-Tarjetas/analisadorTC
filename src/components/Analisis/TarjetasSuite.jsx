@@ -116,8 +116,10 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
     const mismaConfig = expandida === t.id && tabDetalle === tab && mesDetalle === mes && filtroDetalle === filtro
     setTabDetalle(tab)
     setMesDetalle(mes)
+    // Analisador: en la vista de una tarjeta el detalle no se cierra: tocar de nuevo el mismo filtro lo saca
+    if (detalleDe && mismaConfig) { setFiltroDetalle('todas'); return }
     setFiltroDetalle(filtro)
-    setExpandida(mismaConfig ? null : t.id)
+    setExpandida(mismaConfig && !detalleDe ? null : t.id)
   }
   const [extrayendo,  setExtrayendo ] = useState(null) // id tarjeta leyendo comprobante con IA
   const [cargando,    setCargando   ] = useState(null) // tarjeta con el selector de carga abierto
@@ -703,7 +705,11 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
     return { d, mesRes, saldoT, pend, deuda: pend.total, estRes, prox, fRes, mesProx: sumarMeses(mesRes, 1) }
   }
   const mesConMayuscula = (k) => { const x = mesLabel(k) || ''; return x.charAt(0).toUpperCase() + x.slice(1) }
-  const verDetalle = (t) => { setDetalleDe(t.id); window.scrollTo?.({ top: 0 }) }
+  // la vista de una tarjeta abre su detalle de entrada, en el resumen de ahora y sin filtros
+  const verDetalle = (t) => {
+    setDetalleDe(t.id); setExpandida(t.id); setTabDetalle('mes'); setMesDetalle(0); setFiltroDetalle('todas')
+    window.scrollTo?.({ top: 0 })
+  }
   const listaSimple = (() => {
     const totales = {}
     tarjetas.forEach(t => {
@@ -798,7 +804,7 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
       {/* Analisador: de entrada, la lista simple; la vista del Gestor, de una tarjeta por vez */}
       {!detalleDe && listaSimple}
       {detalleDe && (
-        <button onClick={() => setDetalleDe(null)} data-volver-simple
+        <button onClick={() => { setDetalleDe(null); setExpandida(null) }} data-volver-simple
                 className="py-2 text-aux font-semibold text-brand-700 hover:text-brand-800">← Todas las tarjetas</button>
       )}
       {/* v2.254.0: salud del endeudamiento, arriba de todo */}
@@ -1415,25 +1421,26 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
 
             {/* v2.723.0: debajo del número, sobre blanco: qué viene, qué podés
                 seguir usando y de qué está hecho. Ver CuerpoTarjeta. */}
-            <CuerpoTarjeta t={t} d={d} offCard={offCard} mesRes={mesRes} mesProx={mesProx} fCiclo={fCiclo}
+            <CuerpoTarjeta t={t} sinDetalle={!!detalleDe} d={d} offCard={offCard} mesRes={mesRes} mesProx={mesProx} fCiclo={fCiclo}
                            prox={prox} saldoT={saldoT} deuda={deuda} pend={pend} lim={lim} limC={limC} topes={topes}
                            tercerosLimite={lim.hayLimite ? deTercerosEnTarjeta(t, comprobantes).total : 0}
                            fmt={fmt} abierta={abierta} tabDetalle={tabDetalle} mesDetalle={mesDetalle}
                            filtroDetalle={filtroDetalle}
-                           plegado={abierta && tabDetalle === 'mes' && mesDetalle === offCard && filtroDetalle === 'todas'}
+                           plegado={!detalleDe && abierta && tabDetalle === 'mes' && mesDetalle === offCard && filtroDetalle === 'todas'}
                            onDetalle={abrirDetalle} onDeuda={setVerDeuda} onLimite={setLimitando}
                            onTopes={setTopando} onExplicar={setExplicando} />
 
             {/* v3.20.0: 💵 los dólares de la tarjeta (no se mezclan con el resumen en pesos) */}
             <DolaresDeLaTarjeta tarjeta={t} comprobantes={comprobantes} />
 
-            {/* v3.25.0: 🧠 la lectura ejecutiva de ESTA tarjeta, por su cierre */}
-            <div className="mx-3 mb-3">
+            {/* v3.25.0: 🧠 la lectura ejecutiva de ESTA tarjeta, por su cierre
+                (Analisador: en la vista de una tarjeta va al final, después de las cuotas) */}
+            {!detalleDe && <div className="mx-3 mb-3">
               <button type="button" onClick={() => setEjecutivoDe([t.id])} data-abrir-ejecutivo-tarjeta={t.id}
                       className="w-full py-2 rounded-xl text-aux font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100">
                 🧠 Resumen ejecutivo de {t.nombre}
               </button>
-            </div>
+            </div>}
 
             {abierta && (
               <DetalleTarjeta key={`${t.id}-${tabDetalle}-${mesDetalle}-${filtroDetalle}`}
@@ -1450,7 +1457,16 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
                               onEditarGasto={(comp) => setEditGasto({ comp, tarjeta: t })}
                               onEliminarGasto={eliminarGasto}
                               onBorrarImportados={() => borrarImportados(t)}
-                              onDestildarControlados={destildarControlados} />
+                              onDestildarControlados={destildarControlados}
+                              simple={!!detalleDe} />
+            )}
+            {detalleDe && (
+              <div className="mx-4 mb-4" data-ejecutivo-al-final>
+                <button type="button" onClick={() => setEjecutivoDe([t.id])} data-abrir-ejecutivo-tarjeta={t.id}
+                        className="w-full py-2.5 rounded-xl text-aux font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100">
+                  🧠 Resumen ejecutivo de {t.nombre}
+                </button>
+              </div>
             )}
 
             {/* v2.40.0: resúmenes analizados con IA guardados en esta tarjeta */}
