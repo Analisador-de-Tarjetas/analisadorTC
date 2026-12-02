@@ -126,6 +126,7 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
   const [verPagos,    setVerPagos   ] = useState(null) // v2.60.0: tarjeta con el panel de pagos abierto
   const [verCierres,  setVerCierres ] = useState(null) // v2.235.0: cierres de todos los resúmenes
   const [menuTarjeta, setMenuTarjeta] = useState(null)
+  const [solapaMas, setSolapaMas] = useState('revisar')   // Analisador: ⋯ Más con solapas
   const [verFlex, setVerFlex] = useState(null)   // v2.303.0: refinanciaciones
   const [verHistorico, setVerHistorico] = useState(null) // v2.310.0
   const [verResumenGlobal, setVerResumenGlobal] = useState(false) // v2.313.0
@@ -1690,7 +1691,7 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
       {/* v2.236.0: acciones secundarias de la tarjeta */}
       {menuTarjeta && (
         <ModalBase titulo={`${menuTarjeta.icono || '💳'} ${menuTarjeta.nombre}`}
-                   sub="Más acciones" color="from-slate-700 to-slate-900" ancho="sm:max-w-2xl"
+                   sub="Más acciones" color="from-slate-700 to-slate-900" ancho="sm:max-w-lg"
                    onClose={() => setMenuTarjeta(null)}>
           {/* v2.314.0: agrupadas por para qué sirven. Ocho botones iguales en
               fila obligaban a leerlos todos cada vez; separadas en entender /
@@ -1700,74 +1701,80 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
               trabajo por dos caminos distintos. */}
           {/* v2.724.0: cuatro grupos por intención — pagar, revisar,
               configurar, acciones —, en dos columnas cuando hay ancho. */}
-          <div className="grid gap-4 sm:grid-cols-2">
-          {[
-            { grupo: '🏦 Mínimo y tasas', items: [   // Analisador: sin Pagar ni Pagos del resumen
-              { icono: '🏦', label: 'Pago mínimo y tasas',
-                ayuda: 'El mínimo que pide el banco y qué te sale financiar el resto',
-                accion: () => setMinimando(menuTarjeta) },
-            ]},
-            { grupo: '🔍 Revisar', items: [
-              { icono: '📊', label: 'Histórico mes a mes',
-                ayuda: 'Cada resumen de qué estuvo hecho, y los que vienen',
-                accion: () => setVerHistorico(menuTarjeta) },
-              { icono: '🔍', label: 'Revisar la deuda',
-                ayuda: '¿No coincide con la del banco? Acá está por qué, con lo que se puede borrar',
-                accion: () => setAuditando(menuTarjeta) },
-              { icono: '🍊', label: 'Refinanciaciones (FLEX)',
-                ayuda: 'Cada opción elegida con sus cuotas, cuánto llevás pagado y de interés',
-                accion: () => setVerFlex(menuTarjeta) },
-              { icono: 'ℹ️', label: '¿De dónde salen estos números?',
-                ayuda: 'Qué mide cada total de la tarjeta',
-                accion: () => setExplicando(menuTarjeta) },
-            ]},
-            { grupo: '⚙️ Configurar', items: [
-              { icono: '🔒', label: 'Cierres y fechas',
-                ayuda: 'Qué resúmenes revisaste y las fechas de cada mes',
-                accion: () => setVerCierres(menuTarjeta) },
-              { icono: '🎯', label: 'Topes de consumo',
-                ayuda: 'Cuánto querés gastar por período y por plan de cuotas',
-                accion: () => setTopando(menuTarjeta) },
-              { icono: '💳', label: 'Límite de la tarjeta',
-                ayuda: 'Cargá el límite total y te calculo cuánto te queda disponible',
-                accion: () => setLimitando(menuTarjeta) },
-              // Analisador: acá no hay Admin → Cuentas: la tarjeta se edita desde su menú
-              { icono: '✏️', label: 'Editar la tarjeta',
-                ayuda: 'Nombre, banco, últimos 4 dígitos, límite, día de cierre y de vencimiento',
-                accion: () => setEditandoTarjeta(menuTarjeta) },
-            ]},
-            { grupo: '🗑️ Borrar', items: [
-              { icono: '🧹', label: 'Vaciar la tarjeta',
-                ayuda: 'Borra todas sus compras, cuotas e importaciones. La tarjeta queda, lista para importar de cero',
-                accion: () => borrarDatosDe(menuTarjeta, false) },
-              { icono: '🗑️', label: 'Eliminar la tarjeta',
-                ayuda: 'Borra la tarjeta y todo lo que tiene cargado',
-                accion: () => borrarDatosDe(menuTarjeta, true) },
-            ]},
-            { grupo: '➕ Acciones', items: [
-              { icono: '➕', label: 'Cargar un gasto acá',
-                ayuda: 'Monto, cuotas, comercio y categoría',
-                accion: () => setRegistrando({ tarjeta: menuTarjeta }) },
-            ]},
-          ].map(sec => (
-            <div key={sec.grupo} className="space-y-1.5">
-              <p className="text-aux uppercase tracking-wide text-gray-500 font-semibold px-1">
-                {sec.grupo}
-              </p>
-              {sec.items.map(a => (
-                <button key={a.label}
-                        onClick={() => { setMenuTarjeta(null); a.accion() }}
-                        className="w-full flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-left transition-colors">
-                  <span className="text-xl flex-shrink-0">{a.icono}</span>
-                  <span className="min-w-0">
-                    <span className="block text-cuerpo font-semibold text-gray-800">{a.label}</span>
-                    <span className="block text-aux text-gray-500">{a.ayuda}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          ))}
-          </div>
+          {/* Analisador: en solapas (Revisar / Configurar / Borrar) en vez de cuatro grupos de botones
+              uno abajo del otro. "Cargar un gasto" salió: está a la vista en la tarjeta. */}
+          {(() => {
+            const solapas = [
+              { id: 'revisar', label: '🔍 Revisar', items: [
+                { icono: '📊', label: 'Histórico mes a mes',
+                  ayuda: 'Cada resumen de qué estuvo hecho, y los que vienen',
+                  accion: () => setVerHistorico(menuTarjeta) },
+                { icono: '🏦', label: 'Pago mínimo y tasas',
+                  ayuda: 'El mínimo que pide el banco y qué te sale financiar el resto',
+                  accion: () => setMinimando(menuTarjeta) },
+                { icono: '🍊', label: 'Refinanciaciones (FLEX)',
+                  ayuda: 'Cada opción elegida con sus cuotas, cuánto llevás pagado y de interés',
+                  accion: () => setVerFlex(menuTarjeta) },
+                { icono: '🔍', label: 'Revisar la deuda',
+                  ayuda: '¿No coincide con la del banco? Acá está por qué, con lo que se puede borrar',
+                  accion: () => setAuditando(menuTarjeta) },
+                { icono: 'ℹ️', label: '¿De dónde salen estos números?',
+                  ayuda: 'Qué mide cada total de la tarjeta',
+                  accion: () => setExplicando(menuTarjeta) },
+              ]},
+              { id: 'configurar', label: '⚙️ Configurar', items: [
+                { icono: '✏️', label: 'Editar la tarjeta',
+                  ayuda: 'Nombre, banco, últimos 4 dígitos, límite, día de cierre y de vencimiento',
+                  accion: () => setEditandoTarjeta(menuTarjeta) },
+                { icono: '🔒', label: 'Cierres y fechas',
+                  ayuda: 'Qué resúmenes revisaste y las fechas de cada mes',
+                  accion: () => setVerCierres(menuTarjeta) },
+                { icono: '🎯', label: 'Topes de consumo',
+                  ayuda: 'Cuánto querés gastar por período y por plan de cuotas',
+                  accion: () => setTopando(menuTarjeta) },
+                { icono: '💳', label: 'Límite de la tarjeta',
+                  ayuda: 'Cargá el límite total y te calculo cuánto te queda disponible',
+                  accion: () => setLimitando(menuTarjeta) },
+              ]},
+              { id: 'borrar', label: '🗑️ Borrar', items: [
+                { icono: '🧹', label: 'Vaciar la tarjeta',
+                  ayuda: 'Borra todas sus compras, cuotas e importaciones. La tarjeta queda, lista para importar de cero',
+                  accion: () => borrarDatosDe(menuTarjeta, false) },
+                { icono: '🗑️', label: 'Eliminar la tarjeta',
+                  ayuda: 'Borra la tarjeta y todo lo que tiene cargado',
+                  accion: () => borrarDatosDe(menuTarjeta, true) },
+              ]},
+            ]
+            const activa = solapas.find(x => x.id === solapaMas) || solapas[0]
+            return (
+              <div className="space-y-3" data-menu-mas>
+                <div className="grid grid-cols-3 gap-1 p-1 bg-gray-100 rounded-xl" role="tablist">
+                  {solapas.map(x => (
+                    <button key={x.id} role="tab" aria-selected={x.id === activa.id} data-solapa-mas={x.id}
+                            onClick={() => setSolapaMas(x.id)}
+                            className={`py-2 rounded-lg text-aux font-semibold transition-colors ${
+                              x.id === activa.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'}`}>
+                      {x.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="space-y-1.5">
+                  {activa.items.map(a => (
+                    <button key={a.label}
+                            onClick={() => { setMenuTarjeta(null); a.accion() }}
+                            className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition-colors ${
+                              activa.id === 'borrar' ? 'bg-rose-50/50 hover:bg-rose-50 border-rose-100' : 'bg-gray-50 hover:bg-gray-100 border-gray-200'}`}>
+                      <span className="text-xl flex-shrink-0">{a.icono}</span>
+                      <span className="min-w-0">
+                        <span className={`block text-cuerpo font-semibold ${activa.id === 'borrar' ? 'text-rose-700' : 'text-gray-800'}`}>{a.label}</span>
+                        <span className="block text-aux text-gray-500">{a.ayuda}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )
+          })()}
           <button onClick={() => setMenuTarjeta(null)} className="btn-secondary w-full justify-center">Cerrar</button>
         </ModalBase>
       )}

@@ -5,6 +5,16 @@
 
 export const CHANGELOG = [
   {
+    version: '0.19.0',
+    fecha: '2026-12-02',
+    titulo: '🧹 La tarjeta, más despejada',
+    cambios: [
+      { tipo: 'mejora', texto: '🗂️ ⋯ Más ahora va en solapas: 🔍 Revisar, ⚙️ Configurar y 🗑️ Borrar. Ves solo lo que buscás.' },
+      { tipo: 'mejora', texto: '📋 Las cuotas del resumen quedan detrás de un botón ("📋 Cuotas de enero · 13 · $…"): tocalo y se abre la lista con sus filtros.' },
+      { tipo: 'mejora', texto: '🛒 "Ciclo abierto" aparece solo cuando cargaste compras nuevas a mano; con los resúmenes importados no decía nada.' },
+    ],
+  },
+  {
     version: '0.18.0',
     fecha: '2026-12-02',
     titulo: '‹ › Recorré los próximos meses desde el Inicio',

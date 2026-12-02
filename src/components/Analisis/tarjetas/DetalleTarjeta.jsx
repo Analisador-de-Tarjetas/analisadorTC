@@ -351,6 +351,8 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
   // v2.50.0: solo 2 vistas — 📅 Resumen (navegable) y 🧾 Movimientos
   const [tab,       setTab      ] = useState(tabInicial) // 'mes' | 'todos'
   const [menuDe, setMenuDe] = useState(null)   // Analisador: el renglón con el menú ⚙️ abierto
+  // Analisador: en la vista simple la lista de cuotas arranca plegada (se abre sola si se llegó con un filtro)
+  const [cuotasAbiertas, setCuotasAbiertas] = useState(!simple || filtroInicial !== 'todas')
   const [filtroCuotas, setFiltroCuotas] = useState(filtroInicial) // 'todas' | 'cuotas' | 'unpago' | 'ultima'
   const [verPorPlan, setVerPorPlan] = useState(false) // v2.308.0: subdivisión por plan de cuotas
   const [mesOffset, setMesOffset] = useState(mesInicial)
@@ -648,6 +650,21 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
               </p>
             </div>
           )}
+          {/* Analisador: en la vista simple, las cuotas del resumen detrás de un botón */}
+          {simple && (
+            <button onClick={() => setCuotasAbiertas(v => !v)} data-plegar-cuotas aria-expanded={cuotasAbiertas}
+                    className="w-full flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl border border-gray-200 bg-white text-left hover:border-brand-300">
+              <span className="min-w-0">
+                <span className="block text-cuerpo font-semibold text-gray-900">📋 Cuotas de {mesLabel(mesKey)}</span>
+                <span className="block text-aux text-gray-500">{cuotasDelMes.length} · {fmt(totalDelMes, tarjeta.moneda)}</span>
+              </span>
+              <span className="text-aux font-semibold text-brand-700 whitespace-nowrap">{cuotasAbiertas ? '▲ Ocultar' : '▼ Ver'}</span>
+            </button>
+          )}
+        </div>
+      )}
+      {tab === 'mes' && (!simple || cuotasAbiertas) && (
+        <div className="space-y-2">
           {/* v2.58.0: panel de fechas clave del resumen — editables por mes (v2.59.0) */}
           {verFechas && (() => {
             const ov = tarjeta.fechasResumenOverride?.[mesKey]
@@ -741,12 +758,10 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
           {simple && (
             <div className="space-y-1.5" data-filtro-simple>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-cuerpo font-semibold text-gray-900 min-w-0">
-                  📋 Cuotas de {mesLabel(mesKey)}
-                  <span className="block text-aux font-normal text-gray-500">
-                    {hayFiltro ? `${cuotasVisibles.length} de ${cuotasDelMes.length}` : `${cuotasDelMes.length}`} · {fmt(hayFiltro ? totalVisible : totalDelMes, tarjeta.moneda)}
-                    {!hayFiltro && creditos.total > 0 ? ` (con −${fmt(creditos.total, tarjeta.moneda)} de reintegros)` : ''}
-                  </span>
+                <p className="text-aux text-gray-500 min-w-0">
+                  {hayFiltro
+                    ? `Mostrando ${cuotasVisibles.length} de ${cuotasDelMes.length} · ${fmt(totalVisible, tarjeta.moneda)}`
+                    : creditos.total > 0 ? `Con −${fmt(creditos.total, tarjeta.moneda)} de reintegros` : ''}
                 </p>
                 <button onClick={() => setShowFiltros(true)} className="text-aux font-semibold text-brand-700 py-2 whitespace-nowrap">🔍 Más filtros</button>
               </div>

@@ -158,7 +158,8 @@ export default function CuerpoTarjeta({
           {/* El ciclo abierto es lo que se está juntando para el próximo: es
               de "qué viene", pero es precio completo de compras, no cuotas —
               por eso no va al lado de los otros dos como si se compararan. */}
-          {!sinCiclo && (
+          {/* Analisador: solo si hay compras cargadas a mano en el ciclo (con resúmenes importados queda en $0) */}
+          {!sinCiclo && d.comprasCicloTotal > 0 && (
           <button type="button" onClick={() => onDetalle(t, 'mes', offCard + 1, 'nuevas')}
                   title={`Lo que llevás gastado en el ciclo${fCiclo ? ` (${fmtDia(fCiclo.desde)} al ${fmtDia(fCiclo.hasta)})` : ''}`}
                   className={`w-full flex items-center justify-between gap-2 py-2 rounded-lg text-left transition-colors ${

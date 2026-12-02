@@ -136,5 +136,8 @@ anual, grupos de tarjetas.
 - ‹ › Barra de meses del Inicio (v0.18.0): `off` en `PanelInicio` es el ÚNICO mes elegido (flechas del recuadro,
   barras de "Lo que viene" y "En qué se te va"); mes futuro = `proyeccion().meses` + `vencimientoDelMes` +
   `categoriasDelMes` (utils/panelInicio.js). Importar completa `diaCierre`/`diaVencimiento` si faltan.
+- 🧹 v0.19.0: ⋯ Más en solapas (`solapaMas` en `TarjetasSuite`; "Cargar un gasto acá" salió, está a la vista);
+  en la vista simple la lista de cuotas va plegada (`cuotasAbiertas`, `data-plegar-cuotas`; abierta si se llegó
+  con filtro); "Ciclo abierto" en `CuerpoTarjeta` solo si `comprasCicloTotal > 0`.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.
