@@ -2,7 +2,7 @@
 // Analisador: "Tu tarjeta en 10 segundos". La pantalla de entrada. Contesta cinco preguntas
 // —cuánto pago y cuándo, cuándo me libero, cuánto debo, cuándo conviene comprar, en qué se me va—
 // y todos sus números salen de `panelDelMes` (utils/panelInicio.js). Acá no se calcula nada.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useCuentas } from '../context/CuentasContext'
 import { useDirectorio } from '../context/DirectorioContext'
 import { useCategorias } from '../context/CategoriasContext'
@@ -13,6 +13,8 @@ import { mesCortoKey } from '../utils/fechasMes'
 import { panelDelMes } from '../utils/panelInicio'
 import { cuotasContraInflacion } from '../utils/cuotasInflacion'
 import { suscripcionesDe } from '../utils/suscripciones'
+import { proyeccion } from '../utils/proyeccionTarjetas'
+import { useRecordado } from '../hooks/useRecordado'
 import { sumarMeses } from '../utils/tarjetas'
 import { useHogar } from '../context/HogarContext'
 import { useIPCAutomatico } from '../hooks/useIPCAutomatico'
@@ -52,6 +54,12 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
   useIPCAutomatico(mesesIPC)
   const inf = useMemo(() => cuotasContraInflacion(tarjetas, comprobantes, indices), [tarjetas, comprobantes, indices])
   const sus = useMemo(() => suscripcionesDe(tarjetas, comprobantes), [tarjetas, comprobantes])
+  // 📅 Lo que viene: comprometido + estimado según los últimos 3 / 6 / 12 resúmenes
+  const [historia, setHistoria] = useRecordado('analisador_historia', 3)
+  const [soloComprometido, setSoloComprometido] = useRecordado('analisador_solo_comprometido', false)
+  const [mesVer, setMesVer] = useState(null)
+  const proy = useMemo(() => proyeccion(tarjetas, comprobantes, indices, { historia: Number(historia) || 3, horizonte: soloComprometido ? 12 : 6 }),
+    [tarjetas, comprobantes, indices, historia, soloComprometido])
   const fmt = (m) => oculto ? enmascarar(formatMonto(m, 'ARS')) : formatMonto(m, 'ARS')
   const nombreCat = (v) => categorias.find(c => c.value === v)?.label || (v === 'otro' ? '📌 Sin categoría' : v)
 
@@ -79,7 +87,6 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
     )
   }
 
-  const maxCurva = Math.max(1, ...p.curva.map(x => x.total))
   const proxLib = p.liberaciones.slice(0, 3)
 
   return (
@@ -93,7 +100,9 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
         <p className="text-aux opacity-85 mt-2">
           {p.proximoVencimiento
             ? <>📅 Vence {enDias(p.proximoVencimiento.diasParaVencer)} · {p.proximoVencimiento.nombre}, el {dia(p.proximoVencimiento.vence)}</>
-            : p.aPagar > 0 ? 'Este resumen ya venció' : 'Nada para pagar en este resumen'}
+            : p.porTarjeta.some(t => t.total > 0 && !t.vence)
+              ? <>📅 Cargá el día de vencimiento de {p.porTarjeta.filter(t => t.total > 0 && !t.vence).map(t => t.nombre).join(', ')} (⚙️ en la tarjeta)</>
+              : p.aPagar > 0 ? 'Este resumen ya venció' : 'Nada para pagar en este resumen'}
         </p>
         {p.porTarjeta.length > 1 && (
           <div className="flex gap-1.5 mt-3 overflow-x-auto -mx-1 px-1 pb-0.5">
@@ -115,37 +124,97 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
         </div>
       )}
 
-      {/* 2 y 3. CUÁNDO TE LIBERÁS */}
-      {p.deudaTotal > 0 && (
-        <Bloque icono="📉" titulo="Cuándo te liberás"
-                sub={<>Debés <strong className="text-gray-800">{fmt(p.deudaTotal)}</strong> en cuotas
-                  {p.libreDelTodo ? <> · sin cuotas desde <strong className="text-gray-800">{mesLargo(p.libreDelTodo)}</strong></> : null}</>}>
-          <div className="flex items-end gap-1 h-28" data-curva>
-            {p.curva.map((x, i) => (
-              <div key={x.mes} className="flex-1 flex flex-col items-center justify-end h-full min-w-0" title={`${mesLargo(x.mes)}: ${fmt(x.total)}`}>
-                <div className={`w-full rounded-t ${i === 0 ? 'bg-brand-600' : 'bg-brand-300'}`}
-                     style={{ height: `${Math.max(x.total > 0 ? 4 : 0, Math.round(x.total / maxCurva * 100))}%` }} />
-                <span className="text-nota text-gray-500 mt-1 truncate">{mesCortoKey(x.mes)}</span>
-              </div>
-            ))}
-          </div>
-          {proxLib.length > 0 && (
-            <ul className="divide-y divide-gray-100" data-liberaciones>
-              {proxLib.map(l => (
-                <li key={l.mes} className="flex items-center justify-between gap-2 py-2">
-                  <span className="min-w-0">
-                    <span className="block text-aux font-semibold text-gray-800">✨ {mesLargo(l.mes)}</span>
-                    <span className="block text-nota text-gray-500 truncate">
-                      Termina{l.compras.length > 1 ? 'n' : ''}: {l.compras.map(c => c.nombre).join(', ')}
-                    </span>
-                  </span>
-                  <span className="text-aux font-bold text-emerald-700 whitespace-nowrap">+{fmt(l.monto)}/mes</span>
-                </li>
+      {/* 2 y 3. LO QUE VIENE: comprometido + estimado (y cuándo te liberás) */}
+      {p.hayMovimientos && (() => {
+        const ms = proy.meses
+        const max = Math.max(1, ...ms.map(x => soloComprometido ? x.comprometido : x.total))
+        const elegido = ms.find(x => x.mes === mesVer) || (soloComprometido ? null : ms[Math.min(3, ms.length - 1)])
+        const aprox = proy.historia.conDatos < proy.historia.pedida
+        return (
+          <Bloque icono="📅" titulo="Lo que viene"
+                  sub={soloComprometido
+                    ? <>Solo lo que ya está cargado · debés <strong className="text-gray-800">{fmt(p.deudaTotal)}</strong> en cuotas
+                        {p.libreDelTodo ? <> · sin cuotas desde <strong className="text-gray-800">{mesLargo(p.libreDelTodo)}</strong></> : null}</>
+                    : <>Si seguís gastando como en los últimos {proy.historia.pedida} meses
+                        {proy.mensualInflacion != null ? ` (con ${String(proy.mensualInflacion).replace('.', ',')}% de inflación por mes)` : ''}</>}>
+            <div className="flex flex-wrap items-center gap-1.5" data-proyeccion-controles>
+              {!soloComprometido && [3, 6, 12].map(n => (
+                <button key={n} onClick={() => setHistoria(n)} aria-pressed={Number(historia) === n} data-historia={n}
+                        className={`px-2.5 py-2 rounded-full text-nota font-semibold border ${Number(historia) === n
+                          ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-gray-600 border-gray-200'}`}>
+                  {n} meses
+                </button>
               ))}
-            </ul>
-          )}
-        </Bloque>
-      )}
+              <button onClick={() => { setSoloComprometido(v => !v); setMesVer(null) }} aria-pressed={!!soloComprometido} data-solo-comprometido
+                      className={`ml-auto px-2.5 py-2 rounded-full text-nota font-semibold border ${soloComprometido
+                        ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200'}`}>
+                {soloComprometido ? '✓ ' : ''}Solo lo comprometido
+              </button>
+            </div>
+            <div className="flex items-end gap-1 h-32" data-curva>
+              {ms.map((x, i) => {
+                const hC = Math.round(x.comprometido / max * 100)
+                const hE = soloComprometido ? 0 : Math.round(x.estimado / max * 100)
+                const activo = elegido?.mes === x.mes
+                return (
+                  <button key={x.mes} type="button" onClick={() => setMesVer(x.mes)} data-mes-proy={x.mes}
+                          className="flex-1 flex flex-col items-center justify-end h-full min-w-0"
+                          title={`${mesLargo(x.mes)}: ${fmt(soloComprometido ? x.comprometido : x.total)}`}>
+                    {hE > 0 && (
+                      <div className={`w-full rounded-t ${activo ? 'ring-2 ring-brand-400' : ''}`}
+                           style={{ height: `${hE}%`, background: 'repeating-linear-gradient(135deg, #ddd6fe 0 5px, #ede9fe 5px 10px)' }} />
+                    )}
+                    <div className={`w-full ${hE > 0 ? '' : 'rounded-t'} ${i === 0 ? 'bg-brand-600' : 'bg-brand-400'} ${activo && !hE ? 'ring-2 ring-brand-400' : ''}`}
+                         style={{ height: `${Math.max(x.comprometido > 0 ? 3 : 0, hC)}%` }} />
+                    <span className={`text-nota mt-1 truncate ${activo ? 'font-bold text-gray-900' : 'text-gray-500'}`}>{mesCortoKey(x.mes)}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {!soloComprometido && (
+              <div className="flex items-center gap-3 text-nota text-gray-500">
+                <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm bg-brand-400" /> comprometido</span>
+                <span className="flex items-center gap-1"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: 'repeating-linear-gradient(135deg, #ddd6fe 0 3px, #ede9fe 3px 6px)' }} /> estimado</span>
+              </div>
+            )}
+            {elegido && (
+              <div className="rounded-xl bg-gray-50 p-3" data-proy-detalle>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-aux font-semibold text-gray-900">{mesLargo(elegido.mes)}</span>
+                  <span className="text-cuerpo font-bold text-gray-900 tabular-nums">~{fmt(soloComprometido ? elegido.comprometido : elegido.total)}</span>
+                </div>
+                <ul className="mt-1.5 space-y-0.5 text-aux text-gray-600">
+                  <li className="flex justify-between gap-2"><span>💳 Ya comprometido (cuotas y lo cargado)</span><span className="tabular-nums">{fmt(elegido.comprometido)}</span></li>
+                  {!soloComprometido && elegido.estimado > 0 && (<>
+                    {elegido.desglose.unPago > 0 && <li className="flex justify-between gap-2"><span>🛒 Compras en 1 pago</span><span className="tabular-nums">{fmt(elegido.desglose.unPago)}</span></li>}
+                    {elegido.desglose.suscripciones > 0 && <li className="flex justify-between gap-2"><span>🔁 Suscripciones y débitos</span><span className="tabular-nums">{fmt(elegido.desglose.suscripciones)}</span></li>}
+                    {elegido.desglose.cuotasNuevas > 0 && <li className="flex justify-between gap-2"><span>🆕 Cuotas de compras nuevas</span><span className="tabular-nums">{fmt(elegido.desglose.cuotasNuevas)}</span></li>}
+                    {elegido.desglose.cargos > 0 && <li className="flex justify-between gap-2"><span>🏦 Intereses y cargos</span><span className="tabular-nums">{fmt(elegido.desglose.cargos)}</span></li>}
+                  </>)}
+                </ul>
+                {!soloComprometido && aprox && (
+                  <p className="text-nota text-amber-700 mt-1.5">Proyección aproximada: tenés {proy.historia.conDatos} {proy.historia.conDatos === 1 ? 'mes cargado' : 'meses cargados'} de los {proy.historia.pedida} que pediste.</p>
+                )}
+              </div>
+            )}
+            {proxLib.length > 0 && (
+              <ul className="divide-y divide-gray-100" data-liberaciones>
+                {proxLib.map(l => (
+                  <li key={l.mes} className="flex items-center justify-between gap-2 py-2">
+                    <span className="min-w-0">
+                      <span className="block text-aux font-semibold text-gray-800">✨ {mesLargo(l.mes)}</span>
+                      <span className="block text-nota text-gray-500 truncate">
+                        Termina{l.compras.length > 1 ? 'n' : ''}: {l.compras.map(c => c.nombre).join(', ')}
+                      </span>
+                    </span>
+                    <span className="text-aux font-bold text-emerald-700 whitespace-nowrap">+{fmt(l.monto)}/mes</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Bloque>
+        )
+      })()}
 
       {/* 📈 CUOTAS CONTRA LA INFLACIÓN */}
       {inf.planes.length > 0 && (

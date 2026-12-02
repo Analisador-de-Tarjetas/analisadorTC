@@ -105,5 +105,9 @@ anual, grupos de tarjetas.
 - 🗑️ Borrar cuenta (v0.13.0): `services/borrarCuenta.js` (reautentica con Google, borra cada colección por
   hogarId, bitácora, respaldos, el hogar y el usuario de Auth). La regla de la bitácora permite `delete` al
   dueño. Lanzamiento: `docs/lanzamiento.md`; datos del responsable en `src/data/legal.js`.
+- 📅 Lo que viene (v0.14.0): `utils/proyeccionTarjetas.js` (⚠️ NO `proyeccion.js`: ese es del Gestor y lo
+  usan los informes). Comprometido = `datosDeMes().totalEsteMes`; estimado = promedios de los últimos 3/6/12
+  resúmenes (1 pago, suscripciones, cuotas nuevas simuladas, cargos) × inflación; en el próximo resumen,
+  menos lo ya cargado. Suscripción desconocida = 1 cobro por mes y montos ±30% (`PARECIDO`).
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

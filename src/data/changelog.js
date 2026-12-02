@@ -5,6 +5,18 @@
 
 export const CHANGELOG = [
   {
+    version: '0.14.0',
+    fecha: '2026-12-02',
+    titulo: '📅 Lo que viene: la proyección de tus próximos resúmenes',
+    cambios: [
+      { tipo: 'feat', texto: '📅 En el Inicio, "Lo que viene": cada mes con lo ya comprometido (cuotas y lo que cargaste) y lo que probablemente vas a gastar si seguís como venís: compras en 1 pago, suscripciones, cuotas de compras nuevas e intereses. Tocá un mes para ver el detalle.' },
+      { tipo: 'feat', texto: '🎚️ Elegís con cuántos meses de historia se calcula: 3, 6 o 12. Lo estimado se ajusta por inflación.' },
+      { tipo: 'mejora', texto: '🔒 "Solo lo comprometido" muestra lo que ya está cargado, para ver cuándo te liberás de las cuotas.' },
+      { tipo: 'fix', texto: '🔁 El súper (o cualquier comercio donde comprás seguido) ya no aparece como suscripción: tiene que cobrar una vez por mes y por un monto parecido.' },
+      { tipo: 'fix', texto: '📅 Si a una tarjeta le falta el día de vencimiento, el Inicio te lo pide en lugar de decir que el resumen venció.' },
+    ],
+  },
+  {
     version: '0.13.0',
     fecha: '2026-12-02',
     titulo: '🏷️ Categorías para tarjeta · 🗑️ Borrar tu cuenta · 📲 Instalala en el teléfono',

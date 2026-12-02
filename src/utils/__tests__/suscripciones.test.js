@@ -28,3 +28,23 @@ describe('suscripciones y aumentos', () => {
     expect(claveDeComercio('MERPAGO*GIMNASIO 123')).toBe('gimnasio')
   })
 })
+
+describe('lo que se repite pero NO es una suscripción', () => {
+  it('el súper: todos los meses, pero con montos muy distintos', () => {
+    const r = suscripcionesDe([visa], [
+      C('a', '2026-09-05', 100000, 'SUPER BARRIO'), C('b', '2026-10-05', 62000, 'SUPER BARRIO'), C('c', '2026-11-05', 140000, 'SUPER BARRIO'),
+    ], { hoy: HOY })
+    expect(r.lista).toEqual([])
+  })
+  it('varias compras en el mismo mes en el mismo comercio', () => {
+    const r = suscripcionesDe([visa], [
+      C('a', '2026-10-05', 20000, 'KIOSCO ESQUINA'), C('b', '2026-10-09', 20000, 'KIOSCO ESQUINA'), C('c', '2026-11-05', 20000, 'KIOSCO ESQUINA'),
+    ], { hoy: HOY })
+    expect(r.lista).toEqual([])
+  })
+  it('un servicio conocido entra aunque cambie el monto', () => {
+    const r = suscripcionesDe([visa], [C('a', '2026-10-05', 5000, 'SPOTIFY'), C('b', '2026-11-05', 9000, 'SPOTIFY')], { hoy: HOY })
+    expect(r.lista.map(x => [x.clave, x.variacionPct])).toEqual([['spotify', 80]])
+  })
+})
+

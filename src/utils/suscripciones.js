@@ -20,6 +20,9 @@ const CONOCIDAS = [
   'megatlon', 'smartfit', 'smart fit', 'sportclub', 'gimnasio', 'rappi pro', 'pedidosya plus', 'mercado libre nivel', 'meli+',
 ]
 // Prefijos de procesadores de pago que no son el comercio ("DLO*SPOTIFY", "MERPAGO*GYM"…)
+// Cuánto pueden variar dos cobros seguidos de algo que se paga todos los meses
+const PARECIDO = 0.3
+
 const PREFIJOS = /^(dlo|merpago|mercadopago|mp|payu|paypal|pago|google|apple|ebanx|dlocal)\s*\*\s*/
 
 export function claveDeComercio(nombre) {
@@ -45,8 +48,9 @@ export function suscripcionesDe(tarjetas = [], comprobantes = [], { hoy = new Da
       const nombre = c.nombre_real || c.receptor || ''
       const clave = claveDeComercio(nombre)
       if (!clave) return
-      const x = porClave[clave] || (porClave[clave] = { clave, nombre, cobros: {} })
+      const x = porClave[clave] || (porClave[clave] = { clave, nombre, cobros: {}, veces: {} })
       x.cobros[q.mesVence] = (x.cobros[q.mesVence] || 0) + (Number(c.monto) || 0)
+      x.veces[q.mesVence] = (x.veces[q.mesVence] || 0) + 1
       x.nombre = nombre
     })
   })
@@ -55,7 +59,16 @@ export function suscripcionesDe(tarjetas = [], comprobantes = [], { hoy = new Da
     const meses = Object.keys(x.cobros).filter(m => m >= desde).sort()
     if (!meses.length) return null
     const conocida = esConocida(x.nombre)
-    if (meses.length < 2 && !conocida) return null
+    if (!conocida) {
+      // Que se repita no alcanza: el súper también se repite. Una suscripción cobra UNA vez por mes
+      // y por un monto parecido (un aumento de hasta 30% entre un cobro y el siguiente).
+      if (meses.length < 2) return null
+      if (meses.some(m => x.veces[m] > 1)) return null
+      for (let i = 1; i < meses.length; i++) {
+        const a = x.cobros[meses[i - 1]], b = x.cobros[meses[i]]
+        if (!(a > 0) || Math.abs(b - a) / a > PARECIDO) return null
+      }
+    }
     const ult = meses[meses.length - 1], ant = meses.length > 1 ? meses[meses.length - 2] : null
     const monto = r2(x.cobros[ult]), anterior = ant ? r2(x.cobros[ant]) : null
     return {
