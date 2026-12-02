@@ -5,6 +5,18 @@
 
 export const CHANGELOG = [
   {
+    version: '0.15.0',
+    fecha: '2026-12-02',
+    titulo: '➕ Agregar tarjeta · ✏️ Editarla · 🧹 Vaciarla o eliminarla',
+    cambios: [
+      { tipo: 'mejora', texto: '➕ Arriba, "Agregar tarjeta" con dos opciones: 📥 con el PDF del resumen (la arma sola, con todas sus cuotas) o ✍️ manual.' },
+      { tipo: 'feat', texto: '✏️ En cada tarjeta, ⋯ Más → "Editar la tarjeta": nombre, banco, últimos 4 dígitos, límite, día de cierre y de vencimiento.' },
+      { tipo: 'feat', texto: '🧹 ⋯ Más → "Vaciar la tarjeta": borra todas sus compras, cuotas e importaciones y la deja lista para importar de cero.' },
+      { tipo: 'feat', texto: '🗑️ ⋯ Más → "Eliminar la tarjeta": la borra junto con todo lo que tiene cargado.' },
+      { tipo: 'mejora', texto: '📱 El número de versión pasó abajo del título, para que todo entre en el teléfono.' },
+    ],
+  },
+  {
     version: '0.14.2',
     fecha: '2026-12-02',
     titulo: '📥 Importador: el mínimo, las devoluciones y la cuenta al día',

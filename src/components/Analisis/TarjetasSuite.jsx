@@ -80,6 +80,7 @@ import ResumenEjecutivoTarjeta from './tarjetas/ResumenEjecutivoTarjeta' // v3.2
 import ModalCierres from './tarjetas/ModalCierres' // v2.457.0
 import ModalImportarCuotas from './tarjetas/ModalImportarCuotas' // v2.457.0
 import ModalLeerResumen from './tarjetas/ModalLeerResumen' // Analisador: lector sin IA
+import ModalEditarCuenta from '../Cuentas/ModalEditarCuenta' // Analisador: editar la tarjeta desde ⋯ Más
 import DetalleTarjeta from './tarjetas/DetalleTarjeta' // v2.457.0
 import CuerpoTarjeta from './tarjetas/CuerpoTarjeta' // v2.723.0
 export { ModalImportarCuotas }
@@ -418,6 +419,26 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
   const [leyendoResumen, setLeyendoResumen] = useState(null) // Analisador: lector sin IA
   // Analisador: null = la lista de cards simples; un id = la vista completa del Gestor de esa tarjeta
   const [detalleDe, setDetalleDe] = useState(null)
+  const [editandoTarjeta, setEditandoTarjeta] = useState(null)
+  // Analisador: 🧹 vaciar / 🗑️ eliminar una tarjeta (services/vaciarTarjeta.js), con doble confirmación
+  const borrarDatosDe = async (t, eliminar) => {
+    if (!t || !hogar?.id) return
+    setMenuTarjeta(null)
+    const msg = eliminar
+      ? `¿Eliminar "${t.nombre}" y TODO lo que tiene cargado?\n\nSe borran la tarjeta, sus compras, cuotas, devoluciones e importaciones. No se puede deshacer.`
+      : `¿Vaciar "${t.nombre}"?\n\nSe borran todas sus compras, cuotas, devoluciones e importaciones. La tarjeta queda (con su nombre, cierre, vencimiento y límite) para importar de cero. No se puede deshacer.`
+    if (!await confirmar(msg, { peligroso: true })) return
+    if (!await confirmar('🛑 Última confirmación: ¿borrar todo?', { peligroso: true })) return
+    try {
+      const { vaciarTarjeta, eliminarTarjeta } = await import('../../services/vaciarTarjeta')
+      const n = await (eliminar ? eliminarTarjeta(t.id, hogar.id) : vaciarTarjeta(t.id, hogar.id))
+      if (eliminar) setDetalleDe(null)
+      avisar(eliminar ? `Listo: se eliminó "${t.nombre}" con ${n} movimientos.` : `Listo: "${t.nombre}" quedó vacía (${n} movimientos borrados).`)
+    } catch (e) {
+      console.error(e)
+      avisar('No pude terminar de borrar. Revisá la conexión y probá de nuevo (lo que se borró, quedó borrado).')
+    }
+  }
   // Analisador: 📥 empezar con el PDF — apenas la tarjeta (recién creada o elegida) está en la lista,
   // se abre la conciliación del Gestor con el resumen leído.
   useEffect(() => {
@@ -660,7 +681,7 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
         <div className="text-4xl mb-3">💳</div>
         <p className="text-cuerpo font-semibold text-gray-700 mb-1">Todavía no tenés tarjetas de crédito</p>
         <p className="text-aux text-gray-500">
-          Tocá ➕ Nueva, arriba, y cargá su cierre y vencimiento.
+          Tocá ➕ Agregar tarjeta, arriba: con el PDF del resumen o a mano.
           Después vas a ver toda la suite: deuda, resúmenes, cuotas y pagos.
         </p>
       </div>
@@ -1694,9 +1715,18 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
               { icono: '💳', label: 'Límite de la tarjeta',
                 ayuda: 'Cargá el límite total y te calculo cuánto te queda disponible',
                 accion: () => setLimitando(menuTarjeta) },
-              { icono: '🏷️', label: 'Mis grupos de gasto',
-                ayuda: 'Separá los gastos con tus propios nombres, además del plan de cuotas',
-                accion: () => setVerGrupos(true) },
+              // Analisador: acá no hay Admin → Cuentas: la tarjeta se edita desde su menú
+              { icono: '✏️', label: 'Editar la tarjeta',
+                ayuda: 'Nombre, banco, últimos 4 dígitos, límite, día de cierre y de vencimiento',
+                accion: () => setEditandoTarjeta(menuTarjeta) },
+            ]},
+            { grupo: '🗑️ Borrar', items: [
+              { icono: '🧹', label: 'Vaciar la tarjeta',
+                ayuda: 'Borra todas sus compras, cuotas e importaciones. La tarjeta queda, lista para importar de cero',
+                accion: () => borrarDatosDe(menuTarjeta, false) },
+              { icono: '🗑️', label: 'Eliminar la tarjeta',
+                ayuda: 'Borra la tarjeta y todo lo que tiene cargado',
+                accion: () => borrarDatosDe(menuTarjeta, true) },
             ]},
             { grupo: '➕ Acciones', items: [
               { icono: '➕', label: 'Cargar un gasto acá',
@@ -1730,6 +1760,10 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
                      comprobantes={comprobantes} fmt={fmt}
                      onGuardar={guardarMinimoYTasas}
                      onClose={() => setMinimando(null)} />
+      )}
+      {editandoTarjeta && (
+        <ModalEditarCuenta cuenta={tarjetas.find(x => x.id === editandoTarjeta.id) || editandoTarjeta}
+                           onClose={() => setEditandoTarjeta(null)} />
       )}
       {leyendoResumen && (
         <ModalLeerResumen tarjeta={leyendoResumen} onClose={() => setLeyendoResumen(null)}

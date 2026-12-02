@@ -115,5 +115,9 @@ anual, grupos de tarjetas.
   usan los informes). Comprometido = `datosDeMes().totalEsteMes`; estimado = promedios de los últimos 3/6/12
   resúmenes (1 pago, suscripciones, cuotas nuevas simuladas, cargos) × inflación; en el próximo resumen,
   menos lo ya cargado. Suscripción desconocida = 1 cobro por mes y montos ±30% (`PARECIDO`).
+- ➕ Agregar tarjeta (v0.15.0): menú en el encabezado de `paginas/Inicio.jsx` (PDF → `setEmpezando`, manual →
+  `ModalEditarCuenta`). ⋯ Más de cada tarjeta: ✏️ Editar (`editandoTarjeta` → ModalEditarCuenta, sin su botón
+  Eliminar, que dejaba compras huérfanas), 🧹 Vaciar y 🗑️ Eliminar (`services/vaciarTarjeta.js`: borra los
+  comprobantes con la tarjeta de origen o destino, sus análisis y los campos por mes `CAMPOS_DE_DATOS`).
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

@@ -41,6 +41,7 @@ const VERSION_VISTA = 'analisador_ultimaVersionVista'
 export default function Inicio() {
   const [creando, setCreando] = useState(false)
   const [ajustes, setAjustes] = useState(false)
+  const [menuAgregar, setMenuAgregar] = useState(false)
   // 📥 Empezar con el PDF: se lee el resumen, se crea (o elige) la tarjeta y la importación queda
   // pendiente hasta que la suite tenga esa tarjeta; ahí abre la conciliación del Gestor.
   const [empezando, setEmpezando] = useState(false)
@@ -84,18 +85,36 @@ export default function Inicio() {
     <div className="min-h-screen bg-gray-50">
       <header className="sticky top-0 z-30 border-b border-gray-100 bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2">
-          <div className="flex min-w-0 items-baseline gap-2">
-            <h1 className="truncate text-titulo font-semibold text-gray-900">💳 Mis tarjetas</h1>
+          {/* el número de versión, abajo del título: al lado no entraba con "➕ Agregar tarjeta" a 360 px */}
+          <div className="flex min-w-0 flex-col leading-tight">
+            <h1 className="whitespace-nowrap text-titulo font-semibold text-gray-900">💳 Mis tarjetas</h1>
             <button onClick={() => setNovedades('historial')} title="Ver notas de versión"
-              className="toque text-aux font-medium text-gray-900 hover:text-brand-600" data-version>
-              v{APP_VERSION}
+              className="self-start text-nota font-medium text-gray-500 hover:text-brand-600" data-version>
+              v{APP_VERSION} · novedades
             </button>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <button onClick={() => setCreando(true)}
-              className="rounded-lg bg-brand-600 px-3 py-2 text-aux font-medium text-white active:bg-brand-700">
-              ➕ Nueva
-            </button>
+            <div className="relative">
+              <button onClick={() => setMenuAgregar(v => !v)} aria-expanded={menuAgregar} data-agregar-tarjeta
+                className="rounded-lg bg-brand-600 px-3 py-2 text-aux font-medium text-white active:bg-brand-700 whitespace-nowrap">
+                ➕ Agregar tarjeta
+              </button>
+              {menuAgregar && (<>
+                <div className="fixed inset-0 z-40" onClick={() => setMenuAgregar(false)} aria-hidden />
+                <div className="absolute right-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-xl bg-white shadow-xl ring-1 ring-gray-200 p-1.5" data-menu-agregar>
+                  <button onClick={() => { setMenuAgregar(false); setEmpezando(true) }} data-agregar-pdf
+                          className="w-full text-left rounded-lg p-3 hover:bg-brand-50">
+                    <span className="block text-aux font-semibold text-gray-900">📥 Con el PDF del resumen</span>
+                    <span className="block text-nota text-gray-500 mt-0.5">La armamos sola, con todas sus cuotas. El PDF no sale de tu teléfono.</span>
+                  </button>
+                  <button onClick={() => { setMenuAgregar(false); setCreando(true) }} data-agregar-manual
+                          className="w-full text-left rounded-lg p-3 hover:bg-gray-50">
+                    <span className="block text-aux font-semibold text-gray-900">✍️ Manual</span>
+                    <span className="block text-nota text-gray-500 mt-0.5">Nombre, banco, cierre y vencimiento. Las compras las cargás vos.</span>
+                  </button>
+                </div>
+              </>)}
+            </div>
             <button onClick={() => setAjustes(true)} aria-label="Ajustes" title="Ajustes: candado y cerrar sesión"
               className="rounded-lg px-2 py-2 text-cuerpo text-gray-600 hover:bg-gray-100" data-abrir-ajustes>⚙️</button>
           </div>

@@ -626,7 +626,8 @@ export default function ModalEditarCuenta({ cuenta, onClose, tipoInicial = null 
 
         {/* ── Botones fijos ── */}
         <div className="flex-none flex items-center gap-2 px-5 py-3 border-t border-gray-100 bg-white">
-          {isEdit && (
+          {/* Analisador: una tarjeta se elimina desde ⋯ Más → 🗑️ (se lleva sus compras; esto las dejaba huérfanas) */}
+          {isEdit && !sinExtras && (
             <button onClick={handleDelete} disabled={saving} className="btn-danger text-aux">
               Eliminar
             </button>
