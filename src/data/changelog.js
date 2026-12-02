@@ -5,6 +5,15 @@
 
 export const CHANGELOG = [
   {
+    version: '0.14.1',
+    fecha: '2026-12-02',
+    titulo: '✂️ La ficha de una compra, mucho más corta',
+    cambios: [
+      { tipo: 'mejora', texto: '✂️ Al abrir una compra: Resumen (fecha y categoría), 🏪 Comercio (el nombre y la descripción, los dos se editan ahí mismo) y 💳 Tarjeta (en qué resumen cae). Nada más.' },
+      { tipo: 'mejora', texto: '🧹 Se fueron "De dónde / A dónde" (con los botones de agenda), "Moneda del cobro" (salvo que se haya cobrado en otra moneda), "Origen y relaciones", "Datos del comprobante" y los avisos pensados para cuentas de banco.' },
+    ],
+  },
+  {
     version: '0.14.0',
     fecha: '2026-12-02',
     titulo: '📅 Lo que viene: la proyección de tus próximos resúmenes',

@@ -102,6 +102,9 @@ anual, grupos de tarjetas.
   (no se ofrecen, se leen igual), algunas renombradas, nuevas de tarjeta con su bloque en `GRUPO_DE_DEFAULT`.
   Ningún `value` se borró: el código del Gestor usa varios por nombre.
 - Ficha (`History/ComprobanteModal.jsx`): `FICHA_SIMPLE` esconde finalidad, ocasión, recurrencia y el avatar.
+  `fichaCorta` (compras con tarjeta, v0.14.1): sección "🏪 Comercio" (receptor + concepto editables) en lugar de
+  De dónde/A dónde y Concepto; sin Moneda del cobro (salvo conversión), Origen y relaciones, Datos del
+  comprobante, el aviso de naturaleza ni el del bloque de la categoría.
 - 🗑️ Borrar cuenta (v0.13.0): `services/borrarCuenta.js` (reautentica con Google, borra cada colección por
   hogarId, bitácora, respaldos, el hogar y el usuario de Auth). La regla de la bitácora permite `delete` al
   dueño. Lanzamiento: `docs/lanzamiento.md`; datos del responsable en `src/data/legal.js`.

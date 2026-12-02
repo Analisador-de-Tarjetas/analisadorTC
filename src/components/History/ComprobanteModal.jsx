@@ -213,6 +213,8 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
   // el Directorio todavía no cargó).
   const vivo = (dir?.comprobantes || []).find(x => x.id === comprobante?.id)
   const c = vivo || comprobante
+  // Analisador: la ficha corta, para las compras con tarjeta (ver FICHA_SIMPLE)
+  const fichaCorta = FICHA_SIMPLE && c?.tipo === 'pago_tarjeta'
   // v2.697.0: si la pantalla no pasó el diccionario (el detalle de una CUENTA no
   // lo pasa), se arma acá con el Directorio. Sin él, una recarga cargada a mano
   // que la lista de la cuenta ya contaba como recarga se veía acá como un
@@ -698,7 +700,7 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
           )}
         </div>
 
-        <div className="p-3 sm:p-4 grid gap-3 lg:grid-cols-2 items-start">
+        <div className="p-3 sm:p-4 grid gap-3 lg:grid-cols-2 items-start" data-ficha-simple={fichaCorta || undefined}>
           {/* v2.915.0: 🔎 qué pasó en la cuenta después de este ingreso. Es de la
               ficha: toda pantalla que la abre lo tiene. Solo lee. */}
           {cuentaSeguir && (
@@ -824,7 +826,7 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
               </span>
             )}
           </div>
-          {bloqueCat && (
+          {!fichaCorta && bloqueCat && (
             <p className="text-nota text-gray-500" data-bloque-categoria>
               {/* v2.837.0: "Sin agrupar" es el cajón de las categorías sin bloque: se dice así */}
               {bloqueCat.id === 'otros'
@@ -885,7 +887,7 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
           )}
 
           {/* ¿Cuenta como gasto? La alerta va junto a la categoría que afecta. */}
-            {avisoNaturaleza && (
+            {!fichaCorta && avisoNaturaleza && (
               <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-100" data-alerta="naturaleza">
                 <p className="text-aux font-semibold text-blue-800">{avisoNaturaleza.titulo}</p>
                 <p className="text-aux text-gray-600 leading-relaxed mt-0.5">{avisoNaturaleza.detalle}</p>
@@ -895,6 +897,39 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
           </SeccionFicha>
 
           {/* ─── 👥 DE DÓNDE / A DÓNDE: el sentido de la plata ─── */}
+          {fichaCorta && (
+            <SeccionFicha id="comercio" titulo="🏪 Comercio">
+              {editando === 'receptor' ? (
+                <TextoEditable valor={val('receptor')} guardando={guardando === 'receptor'} placeholder="Dónde compraste"
+                               onGuardar={async (v) => {
+                                 if (v === null) { setEditando(null); return }
+                                 if (await guardarCampos({ receptor: v }, 'el comercio')) setEditando(null)
+                               }} />
+              ) : (
+                <p className="text-cuerpo font-semibold text-gray-900 flex items-center gap-1 [overflow-wrap:anywhere]">
+                  <span>{val('receptor') || 'Sin nombre'}</span>
+                  <BotonEditar onClick={() => setEditando('receptor')} titulo="Editar el comercio" />
+                </p>
+              )}
+              {editando === 'concepto' ? (
+                <TextoEditable valor={val('concepto')} guardando={guardando === 'concepto'} placeholder="Qué compraste (opcional)"
+                               onGuardar={async (v) => {
+                                 if (v === null) { setEditando(null); return }
+                                 if (await guardarCampos({ concepto: v }, 'la descripción')) setEditando(null)
+                               }} />
+              ) : val('concepto') ? (
+                <p className="text-aux text-gray-700 flex items-center gap-1">
+                  <span>{val('concepto')}</span>
+                  <BotonEditar onClick={() => setEditando('concepto')} titulo="Editar la descripción" />
+                </p>
+              ) : (
+                <button onClick={() => setEditando('concepto')} className="text-aux text-brand-700 py-2" data-agregar-descripcion>
+                  ✏️ Agregar descripción
+                </button>
+              )}
+            </SeccionFicha>
+          )}
+          {!fichaCorta && (
           <SeccionFicha id="partes" titulo={c.interna ? '🔄 De qué cuenta a qué cuenta' : '👥 De dónde / A dónde'}>
           <div className={`grid ${efectivo ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'} gap-3 p-3 rounded-xl [overflow-wrap:anywhere] [&_.truncate]:whitespace-normal [&_.truncate]:overflow-visible ${
             c.interna ? 'bg-blue-50/60' : esIngreso ? 'bg-emerald-50/60' : 'bg-rose-50/50'
@@ -1064,8 +1099,10 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
             </div>
           )}
           </SeccionFicha>
+          )}
 
           {/* ─── 📝 CONCEPTO ─── */}
+          {!fichaCorta && (
           <SeccionFicha id="concepto" titulo="📝 Concepto" ancho>
           <div>
             <p className="text-aux text-gray-500 mb-0.5 flex items-center gap-1">
@@ -1098,6 +1135,7 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
             </div>
           )}
           </SeccionFicha>
+          )}
 
           {/* ─── 💼 TIPO DE INGRESO ─── */}
           {esIngreso && !c.interna && !c.recarga_id && onClasificar && (
@@ -1278,7 +1316,7 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
           )}
 
           {/* v3.16.0: 💱 te lo cobraron en otra moneda (y cuánto pagaste de más) */}
-          {llevaSeccionCobroMoneda(c, esIngreso) && (
+          {(!fichaCorta || conversionDelCobro(c)) && llevaSeccionCobroMoneda(c, esIngreso) && (
             <SeccionFicha id="cobroMoneda" titulo="💱 Moneda del cobro" ancho plegable abierta={!!conversionDelCobro(c)}
                           resumen={conversionDelCobro(c) ? `${conversionDelCobro(c).moneda} ${conversionDelCobro(c).original}` : 'En la moneda de la cuenta'}>
               <SeccionCobroMoneda c={c} />
@@ -1309,6 +1347,7 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
           {extra && <div className="lg:col-span-2">{extra}</div>}
 
           {/* ─── 🔎 ORIGEN Y RELACIONES: plegado; la consistencia, a la vista en el resumen ─── */}
+          {!fichaCorta && (
           <SeccionFicha id="relaciones" titulo="🔎 Origen y relaciones" plegable abierta={false} ancho
                         resumen={ubicaciones.slice(1).map(u => u.label).join(' · ') || 'Movimientos'}>
             {procedencia && <p className="text-aux text-gray-700" data-procedencia>{procedencia}</p>}
@@ -1424,12 +1463,15 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
               </p>
             )}
           </SeccionFicha>
+          )}
 
           {/* ─── 🧾 DATOS DEL COMPROBANTE: lo técnico, al final y plegado ─── */}
+          {!fichaCorta && (
           <SeccionFicha id="comprobante" titulo="🧾 Datos del comprobante" plegable abierta={false} ancho
                         resumen="Alias, banco, CBU/CVU, CUIT, números de operación">
             <DatosComprobante c={c} efectivo={efectivo} />
           </SeccionFicha>
+          )}
         </div>
 
         {/* Pie: lo que no está arriba. Editar / Copiar / Eliminar viven en el encabezado. */}
