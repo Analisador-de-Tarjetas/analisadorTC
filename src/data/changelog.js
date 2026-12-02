@@ -5,6 +5,14 @@
 
 export const CHANGELOG = [
   {
+    version: '0.11.1',
+    fecha: '2026-12-02',
+    titulo: '🔒 Limpieza de datos de ejemplo',
+    cambios: [
+      { tipo: 'fix', texto: '🔒 Se reemplazaron por datos inventados algunos ejemplos que habían quedado con datos reales en el código.' },
+    ],
+  },
+  {
     version: '0.11.0',
     fecha: '2026-12-02',
     titulo: '📥 Empezá con el PDF de tu resumen · 🍊 Naranja X, leído al centavo',

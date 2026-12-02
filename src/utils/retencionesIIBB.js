@@ -113,7 +113,7 @@ export function cuitValido(cuit) {
   return dv === Number(d[10])
 }
 
-/** "27348807183" → "27-34880718-3" (lo que no son 11 dígitos queda como vino). */
+/** "20123456789" → "20-12345678-9" (lo que no son 11 dígitos queda como vino). */
 export function formatoCuit(cuit) {
   const d = soloDigitos(cuit)
   return d.length === 11 ? `${d.slice(0, 2)}-${d.slice(2, 10)}-${d.slice(10)}` : String(cuit || '').trim()

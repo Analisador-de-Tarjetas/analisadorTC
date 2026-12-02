@@ -197,7 +197,7 @@ export function fechaRelativa(offsetDias) {
 
 /**
  * ¿Este nombre es el de ese miembro? Flexible: uno contiene al otro, o dos
- * palabras en común ("BEATRIZ SOLEDAD ASLAN" = "Beatriz Aslan").
+ * palabras en común ("BEATRIZ MARIA PRUEBA" = "Beatriz Prueba").
  */
 export function esNombreDeMiembro(nombre, nombreMiembro) {
   const n = normalizar(nombre)

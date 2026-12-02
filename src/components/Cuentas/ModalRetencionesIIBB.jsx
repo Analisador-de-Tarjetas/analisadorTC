@@ -268,7 +268,7 @@ export default function ModalRetencionesIIBB({ cuenta: cuentaInicial, comprobant
               <p className="text-aux font-semibold text-gray-800">Titular (como figura en Rentas)</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 <input className="input" value={denominacion} onChange={(e) => setDenominacion(e.target.value)}
-                       placeholder="Apellido y nombre (ej: ASLAN BEATRIZ SOLEDAD)" data-input-denominacion />
+                       placeholder="Apellido y nombre (ej: PRUEBA BEATRIZ MARIA)" data-input-denominacion />
                 <input className="input" value={cuit} onChange={(e) => setCuit(e.target.value)} inputMode="numeric"
                        placeholder="CUIT / CUIL" data-input-cuit />
               </div>
