@@ -16,15 +16,15 @@
 export const GRUPOS_CATEGORIA = [
   { id: 'dia_a_dia',  nombre: 'Día a día',    icono: '🍽️', color: '#f59e0b',
     ayuda: 'Lo que se puede regular esta semana: super, comida, kiosco' },
-  { id: 'casa',       nombre: 'Casa y fijos', icono: '🏠', color: '#8b5cf6',
+  { id: 'casa',       nombre: 'Casa y servicios', icono: '🏠', color: '#8b5cf6',
     ayuda: 'Alquiler, servicios e impuestos: no se tocan, se pagan' },
   { id: 'transporte', nombre: 'Transporte',   icono: '🚗', color: '#0ea5e9',
     ayuda: 'Nafta, transporte público, auto' },
   { id: 'educacion',  nombre: 'Educación',    icono: '🎓', color: '#10b981',
     ayuda: 'Cuotas, día a día del colegio y eventos' },
-  { id: 'salud',      nombre: 'Salud y personal', icono: '🏥', color: '#ec4899',
+  { id: 'salud',      nombre: 'Salud y cuidado', icono: '🏥', color: '#ec4899',
     ayuda: 'Salud, farmacia, ropa, cuidado personal' },
-  { id: 'ocio',       nombre: 'Ocio y compras', icono: '🎬', color: '#f97316',
+  { id: 'ocio',       nombre: 'Ocio, compras y viajes', icono: '🎬', color: '#f97316',
     ayuda: 'Salidas, entretenimiento, cosas que se compran de vez en cuando' },
   { id: 'ingresos',   nombre: 'Ingresos',     icono: '💰', color: '#22c55e',
     ayuda: 'Plata que entra' },
@@ -417,6 +417,15 @@ export const GRUPO_DE_DEFAULT = {
   interno:      'financiero',
   recarga_tarjeta:  'financiero',        // v2.676.0
   costo_financiero: 'costo_financiero',  // v2.676.0
+  // Analisador: las nuevas, en su bloque
+  delivery:      'dia_a_dia',
+  suscripciones: 'ocio',
+  viajes:        'ocio',
+  deportes:      'salud',
+  belleza:       'salud',
+  mascotas:      'casa',
+  regalos:       'ocio',
+  seguros:       'casa',
   otro:         'otros',
 }
 

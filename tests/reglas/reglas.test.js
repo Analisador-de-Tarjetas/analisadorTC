@@ -47,6 +47,12 @@ describe('hogar propio (hogares/{uid})', () => {
     await assertFails(setDoc(doc(beto(), 'hogares', 'beto'), { ...hogar('beto'), miembros: ['beto', 'ana'] }))
     await assertFails(updateDoc(doc(ana(), 'hogares', 'ana'), { miembros: ['ana', 'beto'] }))
   })
+  it('cada uno puede borrar su bitácora (borrar la cuenta); la de otro, no', async () => {
+    await assertSucceeds(setDoc(doc(ana(), 'hogares', 'ana', 'bitacora', 'b9'), { x: 1 }))
+    await assertFails(deleteDoc(doc(beto(), 'hogares', 'ana', 'bitacora', 'b9')))
+    await assertFails(updateDoc(doc(ana(), 'hogares', 'ana', 'bitacora', 'b9'), { x: 2 }))
+    await assertSucceeds(deleteDoc(doc(ana(), 'hogares', 'ana', 'bitacora', 'b9')))
+  })
   it('la bitácora de otro, tampoco', async () => {
     await assertSucceeds(setDoc(doc(ana(), 'hogares', 'ana', 'bitacora', 'b1'), { x: 1 }))
     await assertFails(getDoc(doc(beto(), 'hogares', 'ana', 'bitacora', 'b1')))

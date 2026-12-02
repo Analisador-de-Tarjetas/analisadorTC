@@ -1,11 +1,30 @@
 // Analisador: los ajustes de la cuenta. Por ahora, el 🔒 candado del Gestor (AjustesCandado,
 // PIN o huella/cara, por dispositivo) y cerrar sesión.
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { confirmar } from '../components/UI/Dialogos'
+import { borrarCuentaYDatos } from '../services/borrarCuenta'
 import { useAuth } from '../context/AuthContext'
 import AjustesCandado from '../components/UI/AjustesCandado'
 
 export default function ModalAjustes({ onClose }) {
   const { user, logout } = useAuth()
+  const [borrando, setBorrando] = useState('')
+  const [errorBorrar, setErrorBorrar] = useState('')
+  const borrarTodo = async () => {
+    if (!await confirmar('¿Borrar tu cuenta y TODOS tus datos?\n\nSe borran tus tarjetas, compras, cuotas e importaciones. No se puede deshacer.')) return
+    if (!await confirmar('🛑 Última confirmación: ¿borrar todo para siempre?')) return
+    setErrorBorrar('')
+    try {
+      await borrarCuentaYDatos(setBorrando)
+      window.location.replace('/')
+    } catch (e) {
+      console.error(e)
+      setBorrando('')
+      setErrorBorrar(e?.code === 'auth/popup-closed-by-user'
+        ? 'Cancelaste la confirmación de Google: no se borró nada.'
+        : 'No pude terminar de borrar. Revisá la conexión y probá de nuevo (lo que se borró, quedó borrado).')
+    }
+  }
   useEffect(() => {
     const h = (e) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', h)
@@ -30,6 +49,15 @@ export default function ModalAjustes({ onClose }) {
           <button onClick={logout} className="btn-secondary w-full justify-center text-rose-600">
             Cerrar sesión
           </button>
+          <div className="pt-4 border-t border-gray-100 space-y-2" data-borrar-cuenta>
+            <p className="text-aux font-semibold text-gray-800">🗑️ Borrar mi cuenta</p>
+            <p className="text-aux text-gray-500">Borra tu cuenta y todos tus datos de nuestros servidores, para siempre.</p>
+            <button onClick={borrarTodo} disabled={!!borrando}
+                    className="w-full py-2 rounded-xl border border-rose-200 text-aux font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60">
+              {borrando || 'Borrar mi cuenta y todos mis datos'}
+            </button>
+            {errorBorrar && <p className="text-aux text-rose-600">{errorBorrar}</p>}
+          </div>
         </div>
       </div>
     </div>

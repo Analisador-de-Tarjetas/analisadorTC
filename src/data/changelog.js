@@ -5,6 +5,18 @@
 
 export const CHANGELOG = [
   {
+    version: '0.13.0',
+    fecha: '2026-12-02',
+    titulo: '🏷️ Categorías para tarjeta · 🗑️ Borrar tu cuenta · 📲 Instalala en el teléfono',
+    cambios: [
+      { tipo: 'mejora', texto: '🏷️ Categorías pensadas para un resumen de tarjeta: Delivery, Suscripciones digitales, Viajes, Deportes y gimnasio, Belleza, Mascotas, Regalos, Seguros… Las de "colegio", "panadería del trabajo" o "movimientos internos" ya no se ofrecen (lo cargado con ellas no se toca).' },
+      { tipo: 'mejora', texto: '✂️ La ficha de una compra, más simple: sin "¿para qué fue?", ocasión ni "¿se repite?".' },
+      { tipo: 'feat', texto: '🗑️ En ⚙️ Ajustes: "Borrar mi cuenta y todos mis datos". Se borra todo de nuestros servidores, para siempre.' },
+      { tipo: 'feat', texto: '📲 La podés instalar en el teléfono como una app (desde el menú del navegador: "Agregar a la pantalla de inicio").' },
+      { tipo: 'docs', texto: '📄 Nueva política de privacidad y condiciones de uso.' },
+    ],
+  },
+  {
     version: '0.12.0',
     fecha: '2026-12-02',
     titulo: '📈 Tus cuotas contra la inflación · 🔁 Suscripciones y aumentos',

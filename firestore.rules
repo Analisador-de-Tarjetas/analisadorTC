@@ -30,7 +30,9 @@ service cloud.firestore {
     }
     match /hogares/{hogarId}/bitacora/{doc} {
       allow read, create: if esMio(hogarId);
-      allow update, delete: if false;
+      allow update: if false;
+      // borrar SOLO para "Borrar mi cuenta y todos mis datos" (Ley 25.326: derecho de supresión)
+      allow delete: if esMio(hogarId);
     }
     match /hogares/{hogarId}/respaldos/{doc} {
       allow read, create, delete: if esMio(hogarId);

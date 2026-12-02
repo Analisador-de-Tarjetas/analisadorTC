@@ -729,7 +729,7 @@ export default function ModalEditarComprobante({ comprobante, onClose, onSaved }
                       ? <>🔄 Es plata que <strong>cambió de lugar</strong> adentro del hogar:
                           no cuenta como {esRecibidaEdit ? 'ingreso' : 'gasto'} y no aparece en los
                           totales del mes.</>
-                      : <>💸 Es plata que {esRecibidaEdit ? <>entró al hogar</> : <>salió del hogar</>}:
+                      : <>💸 Es plata que {esRecibidaEdit ? <>entró</> : <>salió</>}:
                           cuenta como {esRecibidaEdit ? 'ingreso' : 'gasto'} real del mes.</>}
                   </p>
                 </div>
@@ -795,7 +795,7 @@ export default function ModalEditarComprobante({ comprobante, onClose, onSaved }
                               excluirId={comprobante?.id} />
             {form.cuenta_origen_id && form.cuenta_destino_id && esInterno({ cuenta_origen_id: form.cuenta_origen_id, cuenta_destino_id: form.cuenta_destino_id }) && (
               <div className="p-2.5 bg-blue-50 border border-blue-100 rounded-lg text-aux text-blue-700 flex items-center gap-1.5">
-                🔄 <span>Transferencia interna del hogar</span>
+                🔄 <span>Transferencia entre tus cuentas</span>
               </div>
             )}
           </div>

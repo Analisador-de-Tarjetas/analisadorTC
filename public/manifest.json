@@ -1,0 +1,17 @@
+{
+  "name": "Analisador de Tarjetas",
+  "short_name": "Mis tarjetas",
+  "description": "Tus tarjetas de crédito claras en 10 segundos: cuánto pagás, cuándo te liberás de las cuotas y en qué se te va.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f9fafb",
+  "theme_color": "#7c3aed",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

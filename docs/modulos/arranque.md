@@ -98,5 +98,12 @@ anual, grupos de tarjetas.
   El IPC lo completa `useIPCAutomatico` (API pública de ArgentinaDatos, una vez por día).
 - 🔁 Suscripciones (v0.12.0): `utils/suscripciones.js` — mismo comercio (`claveDeComercio`, sin prefijos
   DLO*/MERPAGO*) en 2+ meses, o un servicio conocido; aumento = último cobro vs el anterior. 1 pago, pesos.
+- 🏷️ Categorías (v0.13.0): `CATEGORIAS_DEFAULT` (categoriasService) — las del hogar quedan `historica`
+  (no se ofrecen, se leen igual), algunas renombradas, nuevas de tarjeta con su bloque en `GRUPO_DE_DEFAULT`.
+  Ningún `value` se borró: el código del Gestor usa varios por nombre.
+- Ficha (`History/ComprobanteModal.jsx`): `FICHA_SIMPLE` esconde finalidad, ocasión, recurrencia y el avatar.
+- 🗑️ Borrar cuenta (v0.13.0): `services/borrarCuenta.js` (reautentica con Google, borra cada colección por
+  hogarId, bitácora, respaldos, el hogar y el usuario de Auth). La regla de la bitácora permite `delete` al
+  dueño. Lanzamiento: `docs/lanzamiento.md`; datos del responsable en `src/data/legal.js`.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

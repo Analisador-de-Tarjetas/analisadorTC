@@ -18,7 +18,7 @@ export default function DeQuienEs({ value = false, nombre = '', onChange, sugere
     <div>
       <div className="flex gap-1.5">
         <button type="button" onClick={() => marcar(false)}
-                title="Lo consumiste vos o el hogar"
+                title="Lo consumiste vos"
                 className={`flex-1 px-2.5 py-2 rounded-lg text-aux font-semibold transition-colors border ${
                   !value ? 'bg-gray-700 text-white border-gray-700'
                          : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'

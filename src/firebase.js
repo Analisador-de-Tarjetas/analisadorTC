@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { getAuth, connectAuthEmulator, signInWithCredential, GoogleAuthProvider } from 'firebase/auth'
+import { getAuth, connectAuthEmulator, signInWithCredential, reauthenticateWithCredential, GoogleAuthProvider } from 'firebase/auth'
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   terminate, clearIndexedDbPersistence, waitForPendingWrites, connectFirestoreEmulator,
@@ -38,6 +38,8 @@ if (EMULADOR) {
   // Entrar "con Google" sin ventana: el emulador acepta un token sin firmar.
   window.__entrarDePrueba = (email = 'prueba@gmail.com') => signInWithCredential(auth,
     GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, email_verified: true })))
+  window.__reautenticarDePrueba = (u) => reauthenticateWithCredential(u,
+    GoogleAuthProvider.credential(JSON.stringify({ sub: u.email, email: u.email, email_verified: true })))
 }
 // v2.683.0: para cerrar sesión (ver utils/salir.js). Borrar la copia exige
 // cerrar antes la conexión; después hay que recargar la página.

@@ -19,41 +19,51 @@ const OVERRIDES    = 'categoriasOverrides'
 //   'egreso' (default) · 'ingreso' · 'ambos' (sirve para las dos cosas)
 export const CATEGORIAS_DEFAULT = [
   { value: 'supermercado',    nombre: 'Supermercado',       icono: '🛒', direccion: 'egreso',  isDefault: true },
-  { value: 'restaurante',     nombre: 'Restaurante / Café', icono: '🍽️', direccion: 'egreso',  isDefault: true },
+  { value: 'restaurante',     nombre: 'Restaurantes y bares', icono: '🍽️', direccion: 'egreso',  isDefault: true },
   // v2.833.0: Panadería se partió en DOS categorías reales (Hogar / Trabajo).
   // La genérica queda `historica`: sigue para leer lo viejo, no se ofrece al
   // cargar. Las nuevas heredan el bloque que Panadería tenga en el hogar. Quién
   // decide cuál va: utils/categoriasDivididas.js (nunca la finalidad).
   { value: 'panaderia',       nombre: 'Panadería',          icono: '🥖', direccion: 'egreso',  isDefault: true, historica: true },
-  { value: 'panaderia_hogar', nombre: 'Panadería / Hogar',  icono: '🥖', direccion: 'egreso',  isDefault: true, heredaBloqueDe: 'panaderia' },
-  { value: 'panaderia_trabajo', nombre: 'Panadería / Trabajo', icono: '💼', direccion: 'egreso', isDefault: true, heredaBloqueDe: 'panaderia' },
-  { value: 'servicios',       nombre: 'Servicios',          icono: '💡', direccion: 'egreso',  isDefault: true },
-  { value: 'rendimientos',    nombre: 'Rendimientos',       icono: '💰', direccion: 'ingreso', isDefault: true },
+  { value: 'panaderia_hogar', nombre: 'Panadería / Hogar',  icono: '🥖', direccion: 'egreso',  isDefault: true, historica: true, heredaBloqueDe: 'panaderia' },
+  { value: 'panaderia_trabajo', nombre: 'Panadería / Trabajo', icono: '💼', direccion: 'egreso', isDefault: true, historica: true, heredaBloqueDe: 'panaderia' },
+  { value: 'servicios',       nombre: 'Servicios (luz, gas, internet, celular)',          icono: '💡', direccion: 'egreso',  isDefault: true },
+  { value: 'rendimientos',    nombre: 'Rendimientos',       icono: '💰', direccion: 'ingreso', isDefault: true, historica: true },
   { value: 'reintegros',      nombre: 'Reintegros',         icono: '↩️', direccion: 'ingreso', isDefault: true },
-  { value: 'transporte',      nombre: 'Transporte',         icono: '🚗', direccion: 'egreso',  isDefault: true },
-  { value: 'salud',           nombre: 'Salud',              icono: '🏥', direccion: 'egreso',  isDefault: true },
+  { value: 'transporte',      nombre: 'Transporte y combustible',         icono: '🚗', direccion: 'egreso',  isDefault: true },
+  { value: 'salud',           nombre: 'Salud y farmacia',              icono: '🏥', direccion: 'egreso',  isDefault: true },
   // v2.180.0: el colegio son tres gastos de naturaleza distinta y mezclarlos
   // arruina la comparación entre meses. La cuota es fija y previsible; el día a
   // día es lo único que se puede regular; los eventos son puntuales y grandes.
-  { value: 'educacion',       nombre: 'Educación (cuotas)', icono: '🎓', direccion: 'egreso',  isDefault: true },
-  { value: 'colegio',         nombre: 'Colegio (día a día)', icono: '🎒', direccion: 'egreso',  isDefault: true },
-  { value: 'colegio_eventos', nombre: 'Eventos del cole',   icono: '🎉', direccion: 'egreso',  isDefault: true },
+  { value: 'educacion',       nombre: 'Educación', icono: '🎓', direccion: 'egreso',  isDefault: true },
+  { value: 'colegio',         nombre: 'Colegio (día a día)', icono: '🎒', direccion: 'egreso',  isDefault: true, historica: true },
+  { value: 'colegio_eventos', nombre: 'Eventos del cole',   icono: '🎉', direccion: 'egreso',  isDefault: true, historica: true },
   // v2.180.0: la retención de IIBB ya escribía esta categoría, pero no existía:
   // esos movimientos quedaban con una categoría fantasma, sin nombre.
-  { value: 'impuestos',       nombre: 'Impuestos',          icono: '🧾', direccion: 'egreso',  isDefault: true },
-  { value: 'ropa',            nombre: 'Ropa / Calzado',     icono: '👕', direccion: 'egreso',  isDefault: true },
-  { value: 'electronica',     nombre: 'Electrónica',        icono: '📱', direccion: 'egreso',  isDefault: true },
-  { value: 'transferencia',   nombre: 'Transferencia',      icono: '💸', direccion: 'ambos',   isDefault: true },
+  { value: 'impuestos',       nombre: 'Impuestos y tasas',          icono: '🧾', direccion: 'egreso',  isDefault: true },
+  { value: 'ropa',            nombre: 'Ropa y calzado',     icono: '👕', direccion: 'egreso',  isDefault: true },
+  { value: 'electronica',     nombre: 'Tecnología y electro',        icono: '📱', direccion: 'egreso',  isDefault: true },
+  { value: 'transferencia',   nombre: 'Transferencia',      icono: '💸', direccion: 'ambos',   isDefault: true, historica: true },
   // v2.263.0: acá van las recargas, las refinanciaciones (Pago FLEX) y los
   // ajustes. NO son gasto: existen para que no ensucien "Otro", que es donde
   // caían por descarte y hacían que el total de esa categoría no significara nada.
   // v2.676.0: "Interno / Financiero" mezclaba dos cosas. Interno es lo que solo
   // cambió de lugar; el costo de financiarse va en Costo financiero.
-  { value: 'interno',         nombre: 'Movimiento interno', icono: '🔁', direccion: 'ambos', isDefault: true },
-  { value: 'recarga_tarjeta', nombre: 'Recarga con tarjeta', icono: '💳', direccion: 'ambos', isDefault: true },
+  { value: 'interno',         nombre: 'Movimiento interno', icono: '🔁', direccion: 'ambos', isDefault: true, historica: true },
+  { value: 'recarga_tarjeta', nombre: 'Recarga con tarjeta', icono: '💳', direccion: 'ambos', isDefault: true, historica: true },
   { value: 'costo_financiero', nombre: 'Costo financiero',  icono: '💸', direccion: 'egreso', isDefault: true },
-  { value: 'entretenimiento', nombre: 'Entretenimiento',    icono: '🎬', direccion: 'egreso',  isDefault: true },
-  { value: 'hogar',           nombre: 'Hogar',              icono: '🏠', direccion: 'egreso',  isDefault: true },
+  { value: 'entretenimiento', nombre: 'Salidas y entretenimiento',    icono: '🎬', direccion: 'egreso',  isDefault: true },
+  { value: 'hogar',           nombre: 'Hogar y deco',              icono: '🏠', direccion: 'egreso',  isDefault: true },
+  // Analisador: categorías típicas de un resumen de tarjeta (las del Gestor que no aplican quedan
+  // `historica`: se siguen leyendo en lo viejo, pero no se ofrecen).
+  { value: 'delivery',        nombre: 'Delivery y comida',  icono: '🛵', direccion: 'egreso',  isDefault: true },
+  { value: 'suscripciones',   nombre: 'Suscripciones digitales', icono: '📺', direccion: 'egreso', isDefault: true },
+  { value: 'viajes',          nombre: 'Viajes y turismo',   icono: '✈️', direccion: 'egreso',  isDefault: true },
+  { value: 'deportes',        nombre: 'Deportes y gimnasio', icono: '🏋️', direccion: 'egreso', isDefault: true },
+  { value: 'belleza',         nombre: 'Belleza y cuidado personal', icono: '💇', direccion: 'egreso', isDefault: true },
+  { value: 'mascotas',        nombre: 'Mascotas',           icono: '🐾', direccion: 'egreso',  isDefault: true },
+  { value: 'regalos',         nombre: 'Regalos',            icono: '🎁', direccion: 'egreso',  isDefault: true },
+  { value: 'seguros',         nombre: 'Seguros',            icono: '🛡️', direccion: 'egreso',  isDefault: true },
   { value: 'otro',            nombre: 'Otro',               icono: '📌', direccion: 'ambos',   isDefault: true },
 ]
 

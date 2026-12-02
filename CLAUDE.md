@@ -27,6 +27,8 @@ proyecto `analisadordetarjetas-d84ca`), deploy en Vercel con autodeploy en cada 
 - **Sin IA**: nada que llame a `/api/extract` (`utils/apiIA.js`). Si una pantalla copiada lo
   ofrece, se saca la opción.
 - **El repo es PÚBLICO**: nada de nombres, mails ni datos reales en código, comentarios ni tests.
+- Colección nueva ⇒ sumarla también a `COLECCIONES_DEL_USUARIO` (`services/borrarCuenta.js`): si no,
+  "Borrar mi cuenta" deja datos. Lanzamiento y trámites: `docs/lanzamiento.md`.
 - Cada número sale de UNA función de `src/utils/`; las pantallas no calculan.
 - Probar la ACCIÓN, no el botón: montar la pantalla real y mirar qué se escribió.
 - Reglas: `esMio(hogarId)` = Google verificado + `hogarId == request.auth.uid`. Leer/borrar mira

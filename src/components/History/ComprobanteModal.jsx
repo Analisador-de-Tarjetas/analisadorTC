@@ -173,6 +173,12 @@ function IrAlMovimiento({ cuenta, onIr, atras = false }) {
   )
 }
 
+
+// Analisador: la ficha sin las preguntas del Gestor que acá no se usan (finalidad, ocasión,
+// "¿se repite?") ni la foto de quién lo cargó (acá cargás siempre vos, y la pedía a un servicio
+// externo). Lo guardado no se toca: solo no se muestra.
+const FICHA_SIMPLE = true
+
 export default function ComprobanteModal({ comprobante, onClose, onEliminar, onEditar, onClasificar, clases = CLASES_INGRESO, onNuevaClase, onActualizado,
   // v2.598.0: una ranura para lo que solo sabe la pantalla que abrió el modal.
   // La usa Colegio → Pagos para decir QUÉ renglón saldó este pago. Va como
@@ -748,7 +754,7 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
                 resumen o a una recarga no se les pregunta para qué fueron
                 —no son un gasto— y lo que se eligiera ahí ensuciaría los topes
                 y los informes (ver `utils/naturaleza.js`). */}
-            {pideFinalidad(c) && (
+            {!FICHA_SIMPLE && pideFinalidad(c) && (
               <label className={`badge bg-gray-100 text-gray-700 text-aux font-semibold relative cursor-pointer transition-shadow hover:ring-2 hover:ring-gray-300 ${
                        guardando === 'finalidad' ? 'opacity-60' : ''}`}
                      title={c.finalidad ? finalidadInfo(c.finalidad)?.ayuda : 'Tocá para elegir para qué fue'}>
@@ -769,14 +775,14 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
             )}
             {/* v2.930.0: 🍽️ la ocasión, para ponerla o corregirla después de cargar
                 (solo en las categorías que la llevan; escribe SOLO la ocasión) */}
-            {pideFinalidad(c) && !c.interna && (
+            {!FICHA_SIMPLE && pideFinalidad(c) && !c.interna && (
               <ChipOcasion categoria={categoriaActual} valor={overrides.ocasion !== undefined ? overrides.ocasion : c.ocasion}
                            guardando={guardando === 'ocasion'}
                            onCambiar={(v) => guardarCampos(camposAlConfirmar(v), 'la ocasión')} />
             )}
             {/* v2.836.0: el comportamiento también se cambia desde el chip.
                 Las opciones van SIN emoji: el sello es el que dice "🔄 Recurrente". */}
-            {(pideFinalidad(c) || recurrenciaInfo(c.recurrencia)) && (
+            {!FICHA_SIMPLE && (pideFinalidad(c) || recurrenciaInfo(c.recurrencia)) && (
               <label className={`badge bg-gray-100 text-gray-700 text-aux font-semibold relative cursor-pointer transition-shadow hover:ring-2 hover:ring-gray-300 ${
                        guardando === 'recurrencia' ? 'opacity-60' : ''}`}
                      title={recurrenciaInfo(c.recurrencia)?.ayuda || 'Tocá para decir si se repite'}>
@@ -810,7 +816,7 @@ export default function ComprobanteModal({ comprobante, onClose, onEliminar, onE
                 👤 {labelTercero(c)}
               </span>
             )}
-            {c.creadoPorInfo && (
+            {!FICHA_SIMPLE && c.creadoPorInfo && (
               <span className="badge bg-gray-100 text-gray-600 text-aux flex items-center gap-1">
                 <img src={c.creadoPorInfo.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.creadoPorInfo.nombre)}&background=7c3aed&color=fff`}
                      alt="" className="w-3 h-3 rounded-full" />
