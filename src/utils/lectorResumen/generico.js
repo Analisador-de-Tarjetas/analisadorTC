@@ -134,8 +134,17 @@ export function leerGenerico(texto, { anio = null } = {}) {
   if (!hayArrastre && pagos > 0) avisos.push('No encontré el "saldo anterior" del resumen: lo que venía del mes pasado se toma de lo que ya tenés cargado (lo podés corregir en el paso que sigue).')
   const esperado = total_resumen == null ? null
     : hayArrastre ? r2(total_resumen - saldo_anterior + (pagos || 0)) : total_resumen
-  const diferencia = esperado == null ? null : r2(esperado - consumos)
-  const cierra = diferencia != null && Math.abs(diferencia) <= Math.max(1, Math.abs(esperado) * 0.01)
+  let diferencia = esperado == null ? null : r2(esperado - consumos)
+  let cierra = diferencia != null && Math.abs(diferencia) <= Math.max(1, Math.abs(esperado) * 0.01)
+  // Si con el saldo anterior y los pagos NO cierra, pero los renglones solos YA dan el total, la
+  // cuenta está al día y el saldo anterior se leyó mal (pasó con un Visa Banco Nación): se compara
+  // contra el total a secas y el arrastre queda en cero (saldo anterior = pagos).
+  let alDia = false
+  if (!cierra && total_resumen != null && Math.abs(total_resumen - consumos) <= Math.max(1, Math.abs(total_resumen) * 0.01)) {
+    alDia = true
+    diferencia = r2(total_resumen - consumos)
+    cierra = true
+  }
   if (total_resumen == null) avisos.push('No encontré el "Total a pagar": revisá los renglones antes de importar.')
   else if (!cierra) avisos.push('Los renglones leídos no dan el total del resumen: puede faltar alguno o haber uno de más.')
 
@@ -147,8 +156,8 @@ export function leerGenerico(texto, { anio = null } = {}) {
     periodo,
     titular: null,
     total_resumen,
-    saldo_anterior,
-    pagos_del_periodo: hayArrastre ? r2(pagos) : null,
+    saldo_anterior: alDia ? r2(pagos) : saldo_anterior,
+    pagos_del_periodo: alDia ? r2(pagos) : hayArrastre ? r2(pagos) : null,
     pagos_leidos: r2(pagos),
     total_usd: null,
     pago_minimo,
@@ -176,7 +185,7 @@ export function leerGenerico(texto, { anio = null } = {}) {
     recomendaciones: [],
     lector: 'generico',
   }
-  return { analisis, verificacion: { consumos, esperado, diferencia, cierra }, avisos, sinLeer }
+  return { analisis, verificacion: { consumos, esperado: alDia ? total_resumen : esperado, diferencia, cierra }, avisos, sinLeer }
 }
 
 export { leerMonto }

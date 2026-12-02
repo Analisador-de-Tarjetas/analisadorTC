@@ -157,3 +157,23 @@ describe('la tarjeta que describe el resumen', () => {
     expect(leerResumen(RESUMEN).tarjeta).toEqual({ banco: 'Visa', nombre: 'Visa', diaCierre: 20, diaVencimiento: 5, limite: null })
   })
 })
+
+describe('saldo anterior mal leído, pero los renglones dan el total', () => {
+  it('se toma como cuenta al día: sin arrastre y sin aviso falso', () => {
+    const TXT = `VISA BANCO DE PRUEBA
+CIERRE ACTUAL 19/11/26   VENCIMIENTO ACTUAL 02/12/26
+SALDO ANTERIOR   0,00
+TOTAL A PAGAR   75.000,00
+28/10/26 SU PAGO EN PESOS   500.000,00-
+02/11/26 SUPERMERCADO   45.000,00
+03/11/26 FARMACIA   30.000,00`
+    const r = leerGenerico(TXT)
+    expect(r.verificacion.cierra).toBe(true)
+    expect(r.verificacion.esperado).toBe(75000)
+    expect(r.avisos.join(' ')).not.toMatch(/no dan el total/)
+    // saldo anterior = pagos → el importador calcula arrastre 0
+    expect(r.analisis.saldo_anterior).toBe(500000)
+    expect(r.analisis.pagos_del_periodo).toBe(500000)
+  })
+})
+

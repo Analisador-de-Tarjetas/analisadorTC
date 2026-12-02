@@ -368,6 +368,29 @@ export default function ModalImportarCuotas({ analisis, tarjeta, onClose, ctx })
   // v2.514.0: y todo el estado sale de UNA función pura. El arrastre que se
   // usa, de dónde salió, cuánto falta imputar y el veredicto se deciden juntos
   // y probados: acá no se elige nada. Ver `utils/conciliacionResumen.js`.
+  // Analisador: las DEVOLUCIONES del resumen que se van a cargar al importar (como crédito del
+  // resumen): menos las que anulan una cuota y las ya cargadas. La usan la cuenta de abajo (así
+  // "quedaría una diferencia" ya las descuenta) y `importar()`, que las guarda.
+  const devolucionesACargar = (() => {
+    const montoCuota = (it) => Math.round((Number(it.monto) || 0) / Math.max(Number(it.cuotas) || 1, 1) * 100) / 100
+    const anuladas = [...anulaciones].map(j => montoCuota(items[j]))
+    const yaCargados = (ctx.dir?.comprobantes || []).filter(c => c?.credito_resumen && c.cuenta_destino_id === tarjeta.id
+      && c.resumen_mes === mesResumen && !c.arrastre_resumen)
+    const out = []
+    for (const cr of (analisis.creditos_devoluciones || [])) {
+      const monto = Math.round((Number(cr.monto) || 0) * 100) / 100
+      if (!(monto > 0)) continue
+      const ia = anuladas.findIndex(m => Math.abs(m - monto) < 1)
+      if (ia >= 0) { anuladas.splice(ia, 1); continue }
+      const nombre = String(cr.comercio || 'Devolución').trim()
+      const rep = yaCargados.findIndex(c => Math.abs((Number(c.monto) || 0) - monto) < 0.01 && String(c.concepto || '').includes(nombre))
+      if (rep >= 0) { yaCargados.splice(rep, 1); continue }
+      out.push({ ...cr, monto, nombre })
+    }
+    return out
+  })()
+  const totalDevoluciones = Math.round(devolucionesACargar.reduce((s2, d) => s2 + d.monto, 0) * 100) / 100
+
   const conc = estadoDelImportador({
     arrastreBanco:     arrastreDelResumen(analisis),
     arrastreCalculado,
@@ -375,7 +398,8 @@ export default function ModalImportarCuotas({ analisis, tarjeta, onClose, ctx })
     arrastreManual,
     totalBanco,
     yaCargado:   yaCargadoNeto,
-    porImportar: selEnEsteResumen,
+    // Analisador: lo tildado MENOS las devoluciones que se cargan con la importación
+    porImportar: cantSel > 0 ? Math.round((selEnEsteResumen - totalDevoluciones) * 100) / 100 : selEnEsteResumen,
     // v2.946.0: si los renglones ya suman el total, el saldo anterior − pagos
     // leído no se usa (ver `arrastreQueNoCierra`)
     consumosLeidos: Math.round((totalDetectadoDelMes - (analisis.creditos_devoluciones || [])
@@ -689,27 +713,15 @@ export default function ModalImportarCuotas({ analisis, tarjeta, onClose, ctx })
       // del banco. Quedan afuera las que anulan una cuota (el importador ya las trata como anuladas)
       // y las que ya estaban cargadas (importar dos veces no las duplica).
       if (hechos.length) {
-        const montoCuota = (it) => Math.round((Number(it.monto) || 0) / Math.max(Number(it.cuotas) || 1, 1) * 100) / 100
-        const anuladas = [...anulaciones].map(j => montoCuota(items[j]))
-        const yaCargados = (ctx.dir?.comprobantes || []).filter(c => c?.credito_resumen && c.cuenta_destino_id === tarjeta.id
-          && c.resumen_mes === mesResumen && !c.arrastre_resumen)
-        for (const cr of (analisis.creditos_devoluciones || [])) {
-          const monto = Math.round((Number(cr.monto) || 0) * 100) / 100
-          if (!(monto > 0)) continue
-          const ia = anuladas.findIndex(m => Math.abs(m - monto) < 1)
-          if (ia >= 0) { anuladas.splice(ia, 1); continue }
-          const nombreCr = String(cr.comercio || 'Devolución').trim()
-          const repetido = yaCargados.findIndex(c => Math.abs((Number(c.monto) || 0) - monto) < 0.01
-            && String(c.concepto || '').includes(nombreCr))
-          if (repetido >= 0) { yaCargados.splice(repetido, 1); continue }
+        for (const cr of devolucionesACargar) {
           await guardarComprobante({
             tipo:              'transferencia_recibida',
             clase_ingreso:     'reintegro',
-            monto,
+            monto:             cr.monto,
             moneda:            tarjeta.moneda || 'ARS',
             fecha:             /^\d{4}-\d{2}-\d{2}$/.test(cr.fecha || '') ? cr.fecha : `${mesResumen}-01`,
             hora:              '00:00',
-            emisor:            nombreCr,
+            emisor:            cr.nombre,
             receptor:          tarjeta.nombre,
             categoria:         'reintegros',
             cuenta_destino_id: tarjeta.id,
@@ -719,8 +731,22 @@ export default function ModalImportarCuotas({ analisis, tarjeta, onClose, ctx })
             reintegro_tarjeta: true,
             importado_resumen: true,
             resumen_origen:    analisis.periodo || '',
-            concepto:          `Devolución en el resumen: ${nombreCr}`,
+            concepto:          `Devolución en el resumen: ${cr.nombre}`,
           }, ctx.hogar.id, ctx.user)
+        }
+        // Analisador: el pago mínimo (y las tasas, si el resumen las trae) quedan en la tarjeta,
+        // como si se hubieran cargado en "Pago mínimo y tasas"
+        if (Number(analisis.pago_minimo) > 0 && ctx.editarCuenta) {
+          const fin = analisis.financiacion || {}
+          await ctx.editarCuenta(tarjeta.id, {
+            pagoMinimoPorMes: { ...(tarjeta.pagoMinimoPorMes || {}), [mesResumen]: Number(analisis.pago_minimo) },
+            financiacionPorMes: { ...(tarjeta.financiacionPorMes || {}), [mesResumen]: {
+              ...((tarjeta.financiacionPorMes || {})[mesResumen] || {}),
+              minimo: Number(analisis.pago_minimo),
+              ...(Number(fin.tna_compensatoria) > 0 ? { tna: Number(fin.tna_compensatoria) } : {}),
+              ...(Number(fin.cft_tea) > 0 ? { cft: Number(fin.cft_tea) } : {}),
+            } },
+          })
         }
       }
       try {
@@ -1108,6 +1134,11 @@ export default function ModalImportarCuotas({ analisis, tarjeta, onClose, ctx })
           <p className="text-aux text-gray-700">
             <strong className="text-gray-900">{cantSel} {cantSel === 1 ? 'seleccionado' : 'seleccionados'}</strong>
             {' · '}<strong className="text-gray-900 tabular-nums">{formatMonto(selEnEsteResumen, tarjeta.moneda)}</strong>
+            {cantSel > 0 && totalDevoluciones > 0 && (
+              <span className="text-emerald-700" data-devoluciones-pie>
+                {' '}− {formatMonto(totalDevoluciones, tarjeta.moneda)} de {devolucionesACargar.length === 1 ? 'devolución' : 'devoluciones'}
+              </span>
+            )}
           </p>
           {chipPie && <p className={`text-nota font-semibold ${chipPie[1]}`}>{chipPie[0]}</p>}
           <button type="button" onClick={() => setVerImpacto(v => !v)} aria-expanded={verImpacto}

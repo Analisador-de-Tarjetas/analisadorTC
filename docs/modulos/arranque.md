@@ -57,7 +57,10 @@ anual, grupos de tarjetas.
   ⚠️ Sin "saldo anterior" leído, `pagos_del_periodo` va en null (`pagos_leidos` guarda el número): si no,
   `arrastreDelResumen` da "0 − pagos" = un saldo a favor inventado del tamaño del pago (v0.7.1, Naranja X).
   Devoluciones (v0.11.0): `importar()` las guarda como `credito_resumen` (menos las que anulan una
-  cuota y las ya cargadas), así el total de la app = el del banco.
+  cuota y las ya cargadas), así el total de la app = el del banco. v0.14.2: la lista sale de
+  `devolucionesACargar` y se resta de `porImportar` (la diferencia proyectada ya las cuenta); al importar
+  se guarda `pagoMinimoPorMes` / `financiacionPorMes` (ctx.editarCuenta). Genérico: renglones ≈ total →
+  cuenta al día (saldo anterior = pagos).
 - `Analisis/ModalesGasto.jsx` → `ModalGastoTarjeta`: `CARGA_SIMPLE` esconde finalidad, ocasión, evento,
   recurrencia, ¿de quién es?, ¿quién es? (agenda), servicio y dividir en categorías. Lo no preguntado
   no se guarda. Las categorías se ven en Total general → ver detalle → un bloque → "Por categoría".

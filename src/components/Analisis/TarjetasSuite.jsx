@@ -1738,7 +1738,7 @@ export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null,
       {importando && (
         <ModalImportarCuotas analisis={importando.analisis} tarjeta={importando.tarjeta}
                              onClose={() => setImportando(null)}
-                             ctx={{ user, hogar, dir, aplicarComprobante, recargar }} />
+                             ctx={{ user, hogar, dir, aplicarComprobante, recargar, editarCuenta }} />
       )}
       {/* v2.169.0: la ayuda de los números, en un modal (antes estiraba el
           header de cada tarjeta con 4 bloques de texto sobre fondo oscuro).

@@ -5,6 +5,16 @@
 
 export const CHANGELOG = [
   {
+    version: '0.14.2',
+    fecha: '2026-12-02',
+    titulo: '📥 Importador: el mínimo, las devoluciones y la cuenta al día',
+    cambios: [
+      { tipo: 'feat', texto: '🏦 Al importar un resumen, el pago mínimo (y las tasas, si el resumen las trae) quedan guardados en la tarjeta.' },
+      { tipo: 'fix', texto: '↩️ "Quedaría una diferencia" ya descuenta las devoluciones del resumen, que se cargan al importar. Al pie dice cuánto se descuenta.' },
+      { tipo: 'fix', texto: '🔍 Si el lector lee mal el saldo anterior pero los renglones ya dan el total del resumen, toma la cuenta como al día: sin aviso falso ni arrastre inventado.' },
+    ],
+  },
+  {
     version: '0.14.1',
     fecha: '2026-12-02',
     titulo: '✂️ La ficha de una compra, mucho más corta',
