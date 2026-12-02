@@ -151,3 +151,9 @@ TOTAL A PAGAR   75.000,00
     }
   })
 })
+
+describe('la tarjeta que describe el resumen', () => {
+  it('con el genérico: banco y días de cierre y vencimiento', () => {
+    expect(leerResumen(RESUMEN).tarjeta).toEqual({ banco: 'Visa', nombre: 'Visa', diaCierre: 20, diaVencimiento: 5, limite: null })
+  })
+})

@@ -153,6 +153,7 @@ export function leerGenerico(texto, { anio = null } = {}) {
     total_usd: null,
     pago_minimo,
     vencimiento,
+    cierre,
     fecha_debito: null,
     debito_automatico: null,
     financiacion: { pago_minimo, saldo_financiado: null, tna_compensatoria: null, tem_compensatoria: null,

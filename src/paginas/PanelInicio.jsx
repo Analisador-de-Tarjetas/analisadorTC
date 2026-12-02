@@ -32,7 +32,7 @@ function Bloque({ icono, titulo, sub, children, accion = null }) {
   )
 }
 
-export default function PanelInicio({ onIr, onNuevaTarjeta }) {
+export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
   const { cuentas = [] } = useCuentas() || {}
   const dir = useDirectorio()
   const { categorias = [] } = useCategorias() || {}
@@ -51,10 +51,18 @@ export default function PanelInicio({ onIr, onNuevaTarjeta }) {
         <h2 className="text-titulo font-semibold text-gray-900">Tus tarjetas, claras en 10 segundos</h2>
         <p className="text-aux text-gray-600 leading-relaxed">
           Cuánto pagás este mes, cuándo te liberás de las cuotas, cuál es el mejor día para comprar
-          y en qué se te va la plata. Empezá agregando tu tarjeta.
+          y en qué se te va la plata.
         </p>
-        <button onClick={onNuevaTarjeta} className="btn-primary w-full justify-center">➕ Agregar mi primera tarjeta</button>
-        <p className="text-nota text-gray-500">Después cargás tus compras o importás el PDF del resumen: se lee en tu teléfono.</p>
+        <button onClick={onEmpezarConPdf} className="btn-primary w-full justify-center" data-empezar-pdf>
+          📥 Empezar con el PDF de mi resumen
+        </button>
+        <p className="text-nota text-gray-500">
+          Subí el último resumen que te mandó el banco: armamos tu tarjeta con todas sus cuotas en segundos.
+          El PDF se lee en tu teléfono, no se sube a ningún lado.
+        </p>
+        <button onClick={onNuevaTarjeta} className="w-full py-2 text-aux font-semibold text-brand-700">
+          o cargá la tarjeta a mano
+        </button>
       </div>
     )
   }
@@ -90,7 +98,8 @@ export default function PanelInicio({ onIr, onNuevaTarjeta }) {
         <div className="card p-4 text-center space-y-2" data-panel-sin-movs>
           <p className="text-cuerpo font-semibold text-gray-900">Todavía no hay compras</p>
           <p className="text-aux text-gray-600">Cargá tus compras o importá el PDF de tu último resumen para ver todo esto con tus números.</p>
-          <button onClick={() => onIr('tarjetas')} className="btn-primary w-full justify-center">Ir a mis tarjetas</button>
+          <button onClick={onEmpezarConPdf} className="btn-primary w-full justify-center">📥 Importar el PDF del resumen</button>
+          <button onClick={() => onIr('tarjetas')} className="w-full py-2 text-aux font-semibold text-brand-700">o cargá una compra a mano</button>
         </div>
       )}
 

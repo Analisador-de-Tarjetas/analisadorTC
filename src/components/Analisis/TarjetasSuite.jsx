@@ -86,7 +86,7 @@ export { ModalImportarCuotas }
 export { ModalCierres }
 
 
-export default function TarjetasSuite({ onVerAnalisis }) {
+export default function TarjetasSuite({ onVerAnalisis, importarPendiente = null, onImportarIniciado, onEmpezarConPdf }) {
   const { user }  = useAuth()
   const { hogar, setHogar } = useHogar()   // v2.379.0: setHogar para los grupos
   const { cuentas, aplicarComprobante, recargar, editar: editarCuenta } = useCuentas()
@@ -418,6 +418,15 @@ export default function TarjetasSuite({ onVerAnalisis }) {
   const [leyendoResumen, setLeyendoResumen] = useState(null) // Analisador: lector sin IA
   // Analisador: null = la lista de cards simples; un id = la vista completa del Gestor de esa tarjeta
   const [detalleDe, setDetalleDe] = useState(null)
+  // Analisador: 📥 empezar con el PDF — apenas la tarjeta (recién creada o elegida) está en la lista,
+  // se abre la conciliación del Gestor con el resumen leído.
+  useEffect(() => {
+    if (!importarPendiente) return
+    const t = tarjetas.find(x => x.id === importarPendiente.tarjetaId)
+    if (!t) return
+    setImportando({ analisis: importarPendiente.analisis, tarjeta: t })
+    onImportarIniciado?.()
+  }, [importarPendiente, tarjetas])   // eslint-disable-line react-hooks/exhaustive-deps
 
   const cargarAnalisis = () => {
     if (!hogar?.id) return
@@ -745,6 +754,12 @@ export default function TarjetasSuite({ onVerAnalisis }) {
             </div>
           )
         })}
+        {onEmpezarConPdf && (
+          <button type="button" onClick={onEmpezarConPdf} data-empezar-pdf
+                  className="w-full py-2 rounded-xl text-aux font-semibold bg-white border border-dashed border-gray-300 text-gray-700 hover:border-brand-300">
+            📥 Agregar o actualizar una tarjeta con el PDF del resumen
+          </button>
+        )}
         {tarjetas.length > 1 && (
           <button type="button" onClick={() => setEjecutivoDe(tarjetas.map(t => t.id))} data-abrir-ejecutivo-tarjetas
                   className="w-full py-2 rounded-xl text-aux font-semibold bg-white border border-brand-200 text-brand-700 hover:bg-brand-50">

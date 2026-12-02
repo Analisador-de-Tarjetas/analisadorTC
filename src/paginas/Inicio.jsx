@@ -6,6 +6,7 @@ import { NOMBRES } from '../data/nombres'
 import { pantalla } from '../utils/pantallaLazy'
 import { useRecordado } from '../hooks/useRecordado'
 import ModalEditarCuenta from '../components/Cuentas/ModalEditarCuenta'
+import { useCuentas } from '../context/CuentasContext'
 import Pie from '../componentes/Pie'
 import BloqueoApp from '../components/UI/BloqueoApp'
 
@@ -19,6 +20,7 @@ const PanoramaTarjetas = pantalla(() => import('../components/Analisis/PanoramaT
 const EvolucionUnPago = pantalla(() => import('../components/Analisis/unPago/EvolucionUnPago'))
 
 const PanelInicio = lazy(() => import('./PanelInicio'))
+const ModalLeerResumen = lazy(() => import('../components/Analisis/tarjetas/ModalLeerResumen'))
 
 // Tres secciones. Decidir, Estado y 1 pago (del Gestor) son HERRAMIENTAS: se abren desde el Inicio.
 const BOTONES_SECCION = [
@@ -39,6 +41,23 @@ const VERSION_VISTA = 'analisador_ultimaVersionVista'
 export default function Inicio() {
   const [creando, setCreando] = useState(false)
   const [ajustes, setAjustes] = useState(false)
+  // 📥 Empezar con el PDF: se lee el resumen, se crea (o elige) la tarjeta y la importación queda
+  // pendiente hasta que la suite tenga esa tarjeta; ahí abre la conciliación del Gestor.
+  const [empezando, setEmpezando] = useState(false)
+  const [importarPendiente, setImportarPendiente] = useState(null)   // { tarjetaId, analisis }
+  const { cuentas = [], crear } = useCuentas() || {}
+  const tarjetasExistentes = cuentas.filter(c => c.tipo === 'tarjeta_credito')
+  const crearEImportar = async ({ config, analisis, destinoId }) => {
+    const id = destinoId || await crear({
+      tipo: 'tarjeta_credito', nombre: (config.nombre || 'Mi tarjeta').trim(), banco: config.banco || '',
+      diaCierre: Number(config.diaCierre) || null, diaVencimiento: Number(config.diaVencimiento) || null,
+      limite: Number(config.limite) || 0, moneda: 'ARS',
+    })
+    if (!id) throw new Error('sin id')
+    setImportarPendiente({ tarjetaId: id, analisis })
+    setEmpezando(false)
+    setSeccion('tarjetas')
+  }
   const [seccionGuardada, setSeccion] = useRecordado('analisador_seccion', 'inicio')
   const seccion = seccionGuardada || 'inicio'
   const esHerramienta = seccion in HERRAMIENTAS
@@ -105,17 +124,27 @@ export default function Inicio() {
         )}
         {seccion === 'inicio' && (
           <Suspense fallback={<Girando />}>
-            <PanelInicio onIr={setSeccion} onNuevaTarjeta={() => setCreando(true)} />
+            <PanelInicio onIr={setSeccion} onNuevaTarjeta={() => setCreando(true)} onEmpezarConPdf={() => setEmpezando(true)} />
           </Suspense>
         )}
         {seccion === 'decidir' && <Suspense fallback={<Girando />}><DecidirTarjetas /></Suspense>}
-        {seccion === 'tarjetas' && <Suspense fallback={<Girando />}><TarjetasSuite /></Suspense>}
+        {seccion === 'tarjetas' && (
+          <Suspense fallback={<Girando />}>
+            <TarjetasSuite importarPendiente={importarPendiente} onImportarIniciado={() => setImportarPendiente(null)}
+                           onEmpezarConPdf={() => setEmpezando(true)} />
+          </Suspense>
+        )}
         {seccion === 'movimientos' && <Suspense fallback={<Girando />}><MovimientosTarjeta /></Suspense>}
         {seccion === 'panorama' && <Suspense fallback={<Girando />}><PanoramaTarjetas /></Suspense>}
         {seccion === 'unpago' && <Suspense fallback={<Girando />}><EvolucionUnPago /></Suspense>}
         <Pie />
       </main>
       {creando && <ModalEditarCuenta tipoInicial="tarjeta_credito" onClose={() => setCreando(false)} />}
+      {empezando && (
+        <Suspense fallback={null}>
+          <ModalLeerResumen tarjetasExistentes={tarjetasExistentes} onClose={() => setEmpezando(false)} onCrear={crearEImportar} />
+        </Suspense>
+      )}
       {ajustes && (
         <Suspense fallback={null}>
           <ModalAjustes onClose={() => setAjustes(false)} />

@@ -118,8 +118,9 @@ export function CuentasProvider({ children }) {
   // ── CRUD ──
   const crear = async (datos) => {
     if (!hogar) return
-    await crearCuenta(datos, hogar.id, user)
+    const id = await crearCuenta(datos, hogar.id, user)
     await recargar()
+    return id   // Analisador: para crear la tarjeta desde el PDF e importar en ella
   }
 
   const editar = async (id, datos) => {

@@ -56,8 +56,8 @@ anual, grupos de tarjetas.
   Pantalla: `Analisis/tarjetas/ModalLeerResumen.jsx` (botón "📥 Importar resumen" de cada tarjeta).
   ⚠️ Sin "saldo anterior" leído, `pagos_del_periodo` va en null (`pagos_leidos` guarda el número): si no,
   `arrastreDelResumen` da "0 − pagos" = un saldo a favor inventado del tamaño del pago (v0.7.1, Naranja X).
-  ⚠️ Como en el Gestor, las devoluciones del resumen NO se importan como movimientos: el importador
-  las usa para detectar anuladas, y quedan como diferencia en la conciliación.
+  Devoluciones (v0.11.0): `importar()` las guarda como `credito_resumen` (menos las que anulan una
+  cuota y las ya cargadas), así el total de la app = el del banco.
 - `Analisis/ModalesGasto.jsx` → `ModalGastoTarjeta`: `CARGA_SIMPLE` esconde finalidad, ocasión, evento,
   recurrencia, ¿de quién es?, ¿quién es? (agenda), servicio y dividir en categorías. Lo no preguntado
   no se guarda. Las categorías se ven en Total general → ver detalle → un bloque → "Por categoría".
@@ -86,5 +86,12 @@ anual, grupos de tarjetas.
   fechasResumen) y categorías contra el mes anterior. Solo pesos.
   Secciones: Inicio · Tarjetas · Movimientos; Decidir / Estado / 1 pago = herramientas (`HERRAMIENTAS`
   en `paginas/Inicio.jsx`), con "← Inicio". Las secciones van con `pantalla()` (lazy): Inicio ~100 kB.
+- 🍊 Lector de Naranja X (v0.11.0): `utils/lectorResumen/bancos/naranja.js` (`reconoce` / `leer`), primero
+  en `LECTORES_POR_BANCO`. Devuelve además `tarjeta` (banco, diaCierre, diaVencimiento, limite);
+  `leerResumen` la completa con el genérico. Probado con un resumen inventado (`naranja.test.js`) y
+  contra uno real en la sesión (cierra al centavo; el real NO está en el repo).
+- 📥 Empezar con el PDF (v0.11.0): `ModalLeerResumen` sin `tarjeta` = modo empezar (tarjeta detectada,
+  editable, o elegir una existente) → `crearEImportar` en `paginas/Inicio.jsx` (`useCuentas().crear`
+  ahora devuelve el id) → `TarjetasSuite` recibe `importarPendiente` y abre `ModalImportarCuotas`.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

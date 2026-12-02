@@ -5,6 +5,17 @@
 
 export const CHANGELOG = [
   {
+    version: '0.11.0',
+    fecha: '2026-12-02',
+    titulo: '📥 Empezá con el PDF de tu resumen · 🍊 Naranja X, leído al centavo',
+    cambios: [
+      { tipo: 'feat', texto: '📥 "Empezar con el PDF de mi resumen": subís el último resumen y la app arma sola tu tarjeta (banco, día de cierre, de vencimiento y límite) con todas sus cuotas. Si ya tenés esa tarjeta, te ofrece importar ahí.' },
+      { tipo: 'feat', texto: '🍊 Lector propio de Naranja X: compras en 1 pago, cuotas, Pagos FLEX ("opción elegida"), Plan Z, intereses, IVA y sellos. Los renglones cierran con el total del resumen.' },
+      { tipo: 'fix', texto: '↩️ Las devoluciones del resumen ahora se cargan como crédito del resumen: lo que te dice la app que pagás es lo mismo que dice el banco.' },
+      { tipo: 'mejora', texto: '📋 En Tarjetas, abajo: "Agregar o actualizar una tarjeta con el PDF del resumen".' },
+    ],
+  },
+  {
     version: '0.10.0',
     fecha: '2026-12-02',
     titulo: '🏠 Nuevo Inicio: tus tarjetas en 10 segundos',

@@ -6,7 +6,18 @@ import { useState } from 'react'
 import { leerResumen } from '../../../utils/lectorResumen'
 import { formatMonto } from '../../../utils/dinero'
 
-export default function ModalLeerResumen({ tarjeta, onClose, onContinuar }) {
+// Dos modos:
+//   · con `tarjeta`: importar en esa tarjeta (onContinuar(analisis)).
+//   · sin `tarjeta` ("empezar con el PDF"): después de leer, muestra la tarjeta que describe el
+//     resumen —banco, cierre, vencimiento, límite— para crearla, o deja elegir una que ya exista
+//     (onCrear({ config, analisis, destinoId })).
+const pl = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
+
+export default function ModalLeerResumen({ tarjeta = null, tarjetasExistentes = [], onClose, onContinuar, onCrear }) {
+  const empezar = !tarjeta
+  const [config, setConfig] = useState(null)
+  const [destinoId, setDestinoId] = useState('')   // '' = crear una nueva
+  const [creando, setCreando] = useState(false)
   const [modo, setModo] = useState('pdf')          // 'pdf' | 'texto'
   const [texto, setTexto] = useState('')
   const [leyendo, setLeyendo] = useState(false)
@@ -18,7 +29,14 @@ export default function ModalLeerResumen({ tarjeta, onClose, onContinuar }) {
   const leer = (t) => {
     const txt = String(t || '').trim()
     if (!txt) { setError('No hay texto para leer.'); return }
-    setLectura({ ...leerResumen(txt), texto: txt })
+    const r = leerResumen(txt)
+    setLectura({ ...r, texto: txt })
+    if (empezar) {
+      setConfig({ ...r.tarjeta, nombre: r.tarjeta?.nombre || 'Mi tarjeta' })
+      // si ya hay una tarjeta del mismo banco, se propone importar ahí
+      const misma = tarjetasExistentes.find(t => r.tarjeta?.banco && String(t.banco || t.nombre || '').toLowerCase().includes(String(r.tarjeta.banco).toLowerCase().split(' ')[0]))
+      setDestinoId(misma ? misma.id : '')
+    }
   }
   const subir = async (archivo) => {
     if (!archivo) return
@@ -47,7 +65,7 @@ export default function ModalLeerResumen({ tarjeta, onClose, onContinuar }) {
         <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 z-10 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="text-titulo font-semibold text-gray-900">📥 Importar resumen</h3>
-            <p className="text-aux text-gray-500">{tarjeta?.nombre} · se lee en este teléfono, no se sube a ningún lado</p>
+            <p className="text-aux text-gray-500">{empezar ? 'Tu último resumen, en PDF' : tarjeta?.nombre} · se lee en este teléfono, no se sube a ningún lado</p>
           </div>
           <button onClick={onClose} aria-label="Cerrar" className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg">✕</button>
         </div>
@@ -91,10 +109,11 @@ export default function ModalLeerResumen({ tarjeta, onClose, onContinuar }) {
             </div>
 
             <ul className="text-cuerpo text-gray-700 space-y-1" data-lectura-conteo>
-              <li>🛒 {a.consumos_un_pago.length} compras en 1 pago</li>
-              <li>📆 {a.cuotas_activas.length} cuotas</li>
-              <li>🧾 {a.cargos_financieros.length} impuestos y cargos</li>
-              <li>↩️ {a.creditos_devoluciones.length} créditos o devoluciones</li>
+              <li>🛒 {pl(a.consumos_un_pago.length, 'compra', 'compras')} en 1 pago</li>
+              <li>📆 {pl(a.cuotas_activas.length, 'cuota', 'cuotas')}</li>
+              {a.planes_agrupados?.length > 0 && <li>🍊 {pl(a.planes_agrupados.reduce((s2, x) => s2 + (x.detalle?.length || 1), 0), 'compra', 'compras')} en Plan Z</li>}
+              <li>🧾 {pl(a.cargos_financieros.length, 'impuesto o cargo', 'impuestos y cargos')}</li>
+              <li>↩️ {pl(a.creditos_devoluciones.length, 'devolución', 'devoluciones')}</li>
               {a.pagos_leidos > 0 && <li>💰 Pagos del período: {fmt(a.pagos_leidos)}</li>}
             </ul>
 
@@ -114,13 +133,63 @@ export default function ModalLeerResumen({ tarjeta, onClose, onContinuar }) {
             </button>
             {verTexto && <pre className="max-h-60 overflow-auto rounded-lg bg-gray-900 p-3 text-nota text-gray-100 whitespace-pre-wrap">{lectura.texto}</pre>}
 
+            {empezar && config && (
+              <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-3 space-y-2.5" data-tarjeta-detectada>
+                <p className="text-cuerpo font-semibold text-gray-900">💳 Tu tarjeta</p>
+                {tarjetasExistentes.length > 0 && (
+                  <div>
+                    <label className="label">¿Dónde lo importo?</label>
+                    <select className="input" value={destinoId} onChange={(e) => setDestinoId(e.target.value)} data-destino>
+                      <option value="">➕ Crear una tarjeta nueva</option>
+                      {tarjetasExistentes.map(t => <option key={t.id} value={t.id}>💳 {t.nombre} (ya la tenés)</option>)}
+                    </select>
+                  </div>
+                )}
+                {!destinoId && (<>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="col-span-2">
+                      <label className="label" htmlFor="empezar-nombre">Nombre</label>
+                      <input id="empezar-nombre" className="input" value={config.nombre || ''}
+                             onChange={(e) => setConfig(c => ({ ...c, nombre: e.target.value }))} />
+                    </div>
+                    <div>
+                      <label className="label" htmlFor="empezar-cierre">Día de cierre</label>
+                      <input id="empezar-cierre" type="number" min="1" max="31" className="input" value={config.diaCierre ?? ''}
+                             onChange={(e) => setConfig(c => ({ ...c, diaCierre: e.target.value }))} placeholder="Ej: 27" />
+                    </div>
+                    <div>
+                      <label className="label" htmlFor="empezar-vence">Día de vencimiento</label>
+                      <input id="empezar-vence" type="number" min="1" max="31" className="input" value={config.diaVencimiento ?? ''}
+                             onChange={(e) => setConfig(c => ({ ...c, diaVencimiento: e.target.value }))} placeholder="Ej: 10" />
+                    </div>
+                  </div>
+                  <p className="text-nota text-gray-500">
+                    {config.banco ? `${config.banco} · ` : ''}{config.limite ? `límite ${fmt(config.limite)} · ` : ''}lo sacamos del resumen; corregilo si hace falta.
+                  </p>
+                </>)}
+              </div>
+            )}
+
             <div className="flex gap-2">
               <button onClick={() => { setLectura(null); setError('') }} className="btn-secondary flex-1 justify-center">Otro archivo</button>
-              <button onClick={() => onContinuar(a)} disabled={n === 0}
-                      className="btn-primary flex-1 justify-center disabled:opacity-50" data-continuar>
-                Revisar e importar →
-              </button>
+              {empezar ? (
+                <button disabled={n === 0 || creando || (!destinoId && !(config?.nombre || '').trim())} data-continuar
+                        onClick={async () => {
+                          setCreando(true); setError('')
+                          try { await onCrear({ config, analisis: a, destinoId: destinoId || null }) }
+                          catch (e) { console.error(e); setError('No pude crear la tarjeta. Probá de nuevo.'); setCreando(false) }
+                        }}
+                        className="btn-primary flex-1 justify-center disabled:opacity-50">
+                  {creando ? 'Creando…' : destinoId ? 'Importar →' : 'Crear tarjeta e importar →'}
+                </button>
+              ) : (
+                <button onClick={() => onContinuar(a)} disabled={n === 0}
+                        className="btn-primary flex-1 justify-center disabled:opacity-50" data-continuar>
+                  Revisar e importar →
+                </button>
+              )}
             </div>
+            {error && <p className="text-aux text-rose-600">{error}</p>}
             {n === 0 && <p className="text-aux text-rose-600">No encontré ningún renglón para importar. Si es de un banco que todavía no reconoce, mandá el texto leído para sumar su lector.</p>}
           </>)}
         </div>

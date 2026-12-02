@@ -684,6 +684,45 @@ export default function ModalImportarCuotas({ analisis, tarjeta, onClose, ctx })
         }, ctx.hogar.id, ctx.user)
         hechos.push(i)
       }
+      // Analisador: las DEVOLUCIONES del resumen también se cargan, como crédito del resumen
+      // (`credito_resumen`, lo mismo que el saldo a favor de arriba): así el total de la app es el
+      // del banco. Quedan afuera las que anulan una cuota (el importador ya las trata como anuladas)
+      // y las que ya estaban cargadas (importar dos veces no las duplica).
+      if (hechos.length) {
+        const montoCuota = (it) => Math.round((Number(it.monto) || 0) / Math.max(Number(it.cuotas) || 1, 1) * 100) / 100
+        const anuladas = [...anulaciones].map(j => montoCuota(items[j]))
+        const yaCargados = (ctx.dir?.comprobantes || []).filter(c => c?.credito_resumen && c.cuenta_destino_id === tarjeta.id
+          && c.resumen_mes === mesResumen && !c.arrastre_resumen)
+        for (const cr of (analisis.creditos_devoluciones || [])) {
+          const monto = Math.round((Number(cr.monto) || 0) * 100) / 100
+          if (!(monto > 0)) continue
+          const ia = anuladas.findIndex(m => Math.abs(m - monto) < 1)
+          if (ia >= 0) { anuladas.splice(ia, 1); continue }
+          const nombreCr = String(cr.comercio || 'Devolución').trim()
+          const repetido = yaCargados.findIndex(c => Math.abs((Number(c.monto) || 0) - monto) < 0.01
+            && String(c.concepto || '').includes(nombreCr))
+          if (repetido >= 0) { yaCargados.splice(repetido, 1); continue }
+          await guardarComprobante({
+            tipo:              'transferencia_recibida',
+            clase_ingreso:     'reintegro',
+            monto,
+            moneda:            tarjeta.moneda || 'ARS',
+            fecha:             /^\d{4}-\d{2}-\d{2}$/.test(cr.fecha || '') ? cr.fecha : `${mesResumen}-01`,
+            hora:              '00:00',
+            emisor:            nombreCr,
+            receptor:          tarjeta.nombre,
+            categoria:         'reintegros',
+            cuenta_destino_id: tarjeta.id,
+            credito_resumen:   true,
+            resumen_mes:       mesResumen,
+            interna:           true,
+            reintegro_tarjeta: true,
+            importado_resumen: true,
+            resumen_origen:    analisis.periodo || '',
+            concepto:          `Devolución en el resumen: ${nombreCr}`,
+          }, ctx.hogar.id, ctx.user)
+        }
+      }
       try {
         if (ctx.dir?.recargar) await ctx.dir.recargar()
         await ctx.aplicarComprobante?.(); await ctx.recargar?.()
