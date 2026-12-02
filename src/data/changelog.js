@@ -5,6 +5,19 @@
 
 export const CHANGELOG = [
   {
+    version: '0.10.0',
+    fecha: '2026-12-02',
+    titulo: '🏠 Nuevo Inicio: tus tarjetas en 10 segundos',
+    cambios: [
+      { tipo: 'feat', texto: '💳 Arriba de todo: cuánto pagás este mes entre todas tus tarjetas y en cuántos días vence la próxima.' },
+      { tipo: 'feat', texto: '📉 Cuándo te liberás: tus cuotas mes a mes para el próximo año, cuánto debés en total, desde cuándo quedás sin cuotas y qué planes terminan (con cuánto se te libera por mes).' },
+      { tipo: 'feat', texto: '🗓️ El mejor día para comprar con cada tarjeta: si comprás hoy, cuándo lo pagás; y si esperás al día después del cierre, cuántos días más ganás.' },
+      { tipo: 'feat', texto: '🏷️ En qué se te va: las categorías del resumen del mes, y cuánto subieron o bajaron contra el anterior.' },
+      { tipo: 'mejora', texto: '🧭 Tres secciones: 🏠 Inicio, 💳 Tarjetas y 🧾 Movimientos. ¿Me conviene esta compra?, Estado completo y Compras en 1 pago se abren desde el Inicio.' },
+      { tipo: 'mejora', texto: '⚡ La app abre mucho más rápido: cada sección se carga recién cuando la abrís.' },
+    ],
+  },
+  {
     version: '0.9.1',
     fecha: '2026-12-01',
     titulo: '⏭️ El "Próximo" ya no suma el resumen de este mes',

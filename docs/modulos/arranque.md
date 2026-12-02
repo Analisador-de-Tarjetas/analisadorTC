@@ -80,5 +80,11 @@ anual, grupos de tarjetas.
   y es la única puerta del arrastre: card simple, card completa, `ModalExplicarNumeros` y
   `unionDeTarjetas` (📊 Estado). El importador no deduce arrastre (`arrastreCalculado = null`); el del
   banco (saldo anterior − pagos leídos) sí vale. Lo vigila `utils/__tests__/sinArrastre.test.js`.
+- 🏠 Panel de inicio (v0.10.0): `paginas/PanelInicio.jsx`, todos sus números de `panelDelMes`
+  (`utils/panelInicio.js`, 7 pruebas): este mes y vencimiento (datosDeMes, igual que las cards),
+  curva de cuotas 12 meses, liberaciones, deuda total, mejor día para comprar (resumenDeLaCompra +
+  fechasResumen) y categorías contra el mes anterior. Solo pesos.
+  Secciones: Inicio · Tarjetas · Movimientos; Decidir / Estado / 1 pago = herramientas (`HERRAMIENTAS`
+  en `paginas/Inicio.jsx`), con "← Inicio". Las secciones van con `pantalla()` (lazy): Inicio ~100 kB.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

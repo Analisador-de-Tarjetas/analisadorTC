@@ -1,0 +1,191 @@
+// src/paginas/PanelInicio.jsx
+// Analisador: "Tu tarjeta en 10 segundos". La pantalla de entrada. Contesta cinco preguntas
+// —cuánto pago y cuándo, cuándo me libero, cuánto debo, cuándo conviene comprar, en qué se me va—
+// y todos sus números salen de `panelDelMes` (utils/panelInicio.js). Acá no se calcula nada.
+import { useMemo } from 'react'
+import { useCuentas } from '../context/CuentasContext'
+import { useDirectorio } from '../context/DirectorioContext'
+import { useCategorias } from '../context/CategoriasContext'
+import { useOcultarSaldos, enmascarar } from '../hooks/useOcultarSaldos'
+import { formatMonto } from '../utils/dinero'
+import { mesLabel } from '../utils/tarjetas'
+import { mesCortoKey } from '../utils/fechasMes'
+import { panelDelMes } from '../utils/panelInicio'
+
+const conMayuscula = (s) => { const x = String(s || ''); return x.charAt(0).toUpperCase() + x.slice(1) }
+const mesLargo = (k) => conMayuscula(mesLabel(k))
+const dia = (iso) => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '—'
+const enDias = (n) => n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`
+
+function Bloque({ icono, titulo, sub, children, accion = null }) {
+  return (
+    <section className="card p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-cuerpo font-semibold text-gray-900">{icono} {titulo}</h2>
+          {sub && <p className="text-aux text-gray-500">{sub}</p>}
+        </div>
+        {accion}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export default function PanelInicio({ onIr, onNuevaTarjeta }) {
+  const { cuentas = [] } = useCuentas() || {}
+  const dir = useDirectorio()
+  const { categorias = [] } = useCategorias() || {}
+  const { oculto } = useOcultarSaldos()
+  const comprobantes = dir?.comprobantes || []
+  const tarjetas = useMemo(() => cuentas.filter(c => c.tipo === 'tarjeta_credito'), [cuentas])
+  const p = useMemo(() => panelDelMes(tarjetas, comprobantes), [tarjetas, comprobantes])
+  const fmt = (m) => oculto ? enmascarar(formatMonto(m, 'ARS')) : formatMonto(m, 'ARS')
+  const nombreCat = (v) => categorias.find(c => c.value === v)?.label || (v === 'otro' ? '📌 Sin categoría' : v)
+
+  // ── Sin tarjetas: la bienvenida ──
+  if (!p.hayDatos) {
+    return (
+      <div className="card p-6 text-center space-y-3" data-panel-vacio>
+        <div className="text-5xl">💳</div>
+        <h2 className="text-titulo font-semibold text-gray-900">Tus tarjetas, claras en 10 segundos</h2>
+        <p className="text-aux text-gray-600 leading-relaxed">
+          Cuánto pagás este mes, cuándo te liberás de las cuotas, cuál es el mejor día para comprar
+          y en qué se te va la plata. Empezá agregando tu tarjeta.
+        </p>
+        <button onClick={onNuevaTarjeta} className="btn-primary w-full justify-center">➕ Agregar mi primera tarjeta</button>
+        <p className="text-nota text-gray-500">Después cargás tus compras o importás el PDF del resumen: se lee en tu teléfono.</p>
+      </div>
+    )
+  }
+
+  const maxCurva = Math.max(1, ...p.curva.map(x => x.total))
+  const proxLib = p.liberaciones.slice(0, 3)
+
+  return (
+    <div className="space-y-4" data-panel-inicio>
+      {/* 1. ESTE MES */}
+      <button type="button" onClick={() => onIr('tarjetas')}
+              className="w-full text-left rounded-2xl p-4 text-white shadow-lg"
+              style={{ background: 'linear-gradient(135deg, #6d28d9 0%, #0f172a 140%)' }} data-panel-mes>
+        <p className="text-aux uppercase tracking-widest opacity-75">💳 Este mes pagás · {mesLargo(p.mes)}</p>
+        <p className="text-4xl font-bold leading-none mt-1.5 tabular-nums">{fmt(p.aPagar)}</p>
+        <p className="text-aux opacity-85 mt-2">
+          {p.proximoVencimiento
+            ? <>📅 Vence {enDias(p.proximoVencimiento.diasParaVencer)} · {p.proximoVencimiento.nombre}, el {dia(p.proximoVencimiento.vence)}</>
+            : p.aPagar > 0 ? 'Este resumen ya venció' : 'Nada para pagar en este resumen'}
+        </p>
+        {p.porTarjeta.length > 1 && (
+          <div className="flex gap-1.5 mt-3 overflow-x-auto -mx-1 px-1 pb-0.5">
+            {p.porTarjeta.map(t => (
+              <span key={t.id} className="flex-shrink-0 rounded-lg bg-white/15 px-2.5 py-1.5 text-nota">
+                {t.icono || '💳'} {t.nombre} · <strong>{fmt(t.total)}</strong>{t.vence ? ` · ${dia(t.vence)}` : ''}
+              </span>
+            ))}
+          </div>
+        )}
+      </button>
+
+      {!p.hayMovimientos && (
+        <div className="card p-4 text-center space-y-2" data-panel-sin-movs>
+          <p className="text-cuerpo font-semibold text-gray-900">Todavía no hay compras</p>
+          <p className="text-aux text-gray-600">Cargá tus compras o importá el PDF de tu último resumen para ver todo esto con tus números.</p>
+          <button onClick={() => onIr('tarjetas')} className="btn-primary w-full justify-center">Ir a mis tarjetas</button>
+        </div>
+      )}
+
+      {/* 2 y 3. CUÁNDO TE LIBERÁS */}
+      {p.deudaTotal > 0 && (
+        <Bloque icono="📉" titulo="Cuándo te liberás"
+                sub={<>Debés <strong className="text-gray-800">{fmt(p.deudaTotal)}</strong> en cuotas
+                  {p.libreDelTodo ? <> · sin cuotas desde <strong className="text-gray-800">{mesLargo(p.libreDelTodo)}</strong></> : null}</>}>
+          <div className="flex items-end gap-1 h-28" data-curva>
+            {p.curva.map((x, i) => (
+              <div key={x.mes} className="flex-1 flex flex-col items-center justify-end h-full min-w-0" title={`${mesLargo(x.mes)}: ${fmt(x.total)}`}>
+                <div className={`w-full rounded-t ${i === 0 ? 'bg-brand-600' : 'bg-brand-300'}`}
+                     style={{ height: `${Math.max(x.total > 0 ? 4 : 0, Math.round(x.total / maxCurva * 100))}%` }} />
+                <span className="text-nota text-gray-500 mt-1 truncate">{mesCortoKey(x.mes)}</span>
+              </div>
+            ))}
+          </div>
+          {proxLib.length > 0 && (
+            <ul className="divide-y divide-gray-100" data-liberaciones>
+              {proxLib.map(l => (
+                <li key={l.mes} className="flex items-center justify-between gap-2 py-2">
+                  <span className="min-w-0">
+                    <span className="block text-aux font-semibold text-gray-800">✨ {mesLargo(l.mes)}</span>
+                    <span className="block text-nota text-gray-500 truncate">
+                      Termina{l.compras.length > 1 ? 'n' : ''}: {l.compras.map(c => c.nombre).join(', ')}
+                    </span>
+                  </span>
+                  <span className="text-aux font-bold text-emerald-700 whitespace-nowrap">+{fmt(l.monto)}/mes</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Bloque>
+      )}
+
+      {/* 4. EL MEJOR DÍA PARA COMPRAR */}
+      {p.mejorDia.some(m => !m.sinFechas) && (
+        <Bloque icono="🗓️" titulo="El mejor día para comprar" sub="Comprando justo después del cierre, tenés más días hasta pagar.">
+          <ul className="space-y-2.5" data-mejor-dia>
+            {p.mejorDia.filter(m => !m.sinFechas).map(m => (
+              <li key={m.id} className="rounded-xl bg-gray-50 p-3">
+                <p className="text-aux font-semibold text-gray-900">{m.nombre}</p>
+                {m.esBuenMomento ? (
+                  <p className="text-aux text-emerald-700">✅ Buen momento: si comprás hoy, lo pagás el {dia(m.pagasEl)} ({m.diasSiCompraHoy} días).</p>
+                ) : (
+                  <>
+                    <p className="text-aux text-gray-600">Hoy: lo pagás el {dia(m.pagasEl)} ({m.diasSiCompraHoy} días).</p>
+                    <p className="text-aux text-brand-700">
+                      💡 Desde el {dia(m.mejorDia)} (cierra {enDias(m.diasParaElCierre)}): lo pagás el {dia(m.pagasElSiEsperas)} · {m.diasSiEsperas} días.
+                    </p>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Bloque>
+      )}
+
+      {/* 5. EN QUÉ SE TE VA */}
+      {p.categorias.length > 0 && (
+        <Bloque icono="🏷️" titulo="En qué se te va" sub={`El resumen de ${mesLargo(p.mes)}, por categoría`}
+                accion={<button onClick={() => onIr('movimientos')} className="text-aux font-semibold text-brand-700 py-2 whitespace-nowrap">Ver todo ›</button>}>
+          <ul className="space-y-2" data-categorias>
+            {p.categorias.slice(0, 5).map(c => (
+              <li key={c.categoria}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-aux text-gray-800 truncate">{nombreCat(c.categoria)}</span>
+                  <span className="text-aux font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+                    {fmt(c.total)}
+                    {c.variacion != null && Math.abs(c.variacion) >= 5 && (
+                      <span className={`ml-1.5 text-nota font-semibold ${c.variacion > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
+                        {c.variacion > 0 ? '▲' : '▼'} {Math.abs(c.variacion)}%
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-gray-100 mt-1 overflow-hidden">
+                  <div className="h-full rounded-full bg-brand-500" style={{ width: `${c.pct}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Bloque>
+      )}
+
+      {/* HERRAMIENTAS */}
+      <div className="grid grid-cols-3 gap-2" data-herramientas>
+        {[['decidir', '🧠', '¿Me conviene esta compra?'], ['panorama', '📊', 'Estado completo'], ['unpago', '🛒', 'Compras en 1 pago']].map(([id, ic, txt]) => (
+          <button key={id} onClick={() => onIr(id)}
+                  className="rounded-xl bg-white border border-gray-200 p-3 text-left hover:border-brand-300 transition-colors">
+            <span className="block text-titulo">{ic}</span>
+            <span className="block text-aux font-semibold text-gray-800 leading-tight mt-1">{txt}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

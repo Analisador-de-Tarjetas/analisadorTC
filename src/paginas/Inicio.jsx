@@ -1,8 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { APP_VERSION } from '../data/version'
-import TarjetasSuite from '../components/Analisis/TarjetasSuite'
-import MovimientosTarjeta from '../components/Analisis/MovimientosTarjeta'
-import PanoramaTarjetas from '../components/Analisis/PanoramaTarjetas'
 import BotonOcultarMontos from '../components/UI/BotonOcultarMontos'
 import LoadingSpinner from '../components/UI/LoadingSpinner'
 import { NOMBRES } from '../data/nombres'
@@ -15,16 +12,25 @@ import BloqueoApp from '../components/UI/BloqueoApp'
 const ModalNovedades = lazy(() => import('../components/UI/ModalNovedades'))
 const ModalAjustes = lazy(() => import('../componentes/ModalAjustes'))
 const DecidirTarjetas = pantalla(() => import('../components/Analisis/DecidirTarjetas'))
+// Cada sección baja cuando se abre: el Inicio no carga la suite entera.
+const TarjetasSuite = pantalla(() => import('../components/Analisis/TarjetasSuite'))
+const MovimientosTarjeta = pantalla(() => import('../components/Analisis/MovimientosTarjeta'))
+const PanoramaTarjetas = pantalla(() => import('../components/Analisis/PanoramaTarjetas'))
 const EvolucionUnPago = pantalla(() => import('../components/Analisis/unPago/EvolucionUnPago'))
 
-// Las secciones de 💳 Tarjeta del Gestor (AnalisisPage), sin 🤖 Analizar (era con IA).
+const PanelInicio = lazy(() => import('./PanelInicio'))
+
+// Tres secciones. Decidir, Estado y 1 pago (del Gestor) son HERRAMIENTAS: se abren desde el Inicio.
 const BOTONES_SECCION = [
-  { id: 'decidir',     icono: '🧠', label: 'Decidir',  on: 'bg-gradient-to-br from-indigo-600 to-brand-700 text-white' },
-  { id: 'tarjetas',    icono: '💳', label: 'Tarjetas', on: 'bg-slate-800 text-white' },
-  { id: 'movimientos', icono: '🧾', label: 'Movim.',   on: 'bg-blue-600 text-white' },
-  { id: 'panorama',    icono: NOMBRES.estadoTarjetas.icono, label: NOMBRES.estadoTarjetas.nombre, on: 'bg-purple-600 text-white' },
-  { id: 'unpago',      icono: '🛒', label: '1 pago', on: 'bg-emerald-700 text-white' },
+  { id: 'inicio',      icono: '🏠', label: 'Inicio',      on: 'bg-gradient-to-br from-brand-600 to-indigo-700 text-white' },
+  { id: 'tarjetas',    icono: '💳', label: 'Tarjetas',    on: 'bg-slate-800 text-white' },
+  { id: 'movimientos', icono: '🧾', label: 'Movimientos', on: 'bg-blue-600 text-white' },
 ]
+const HERRAMIENTAS = {
+  decidir:  '🧠 ¿Me conviene esta compra?',
+  panorama: `${NOMBRES.estadoTarjetas.icono} Estado completo`,
+  unpago:   '🛒 Compras en 1 pago',
+}
 const Girando = () => <div className="flex justify-center py-12"><LoadingSpinner /></div>
 
 // Como el Layout del Gestor: la última versión que vio ESTE dispositivo.
@@ -33,7 +39,10 @@ const VERSION_VISTA = 'analisador_ultimaVersionVista'
 export default function Inicio() {
   const [creando, setCreando] = useState(false)
   const [ajustes, setAjustes] = useState(false)
-  const [seccion, setSeccion] = useRecordado('analisador_seccion', 'tarjetas')
+  const [seccionGuardada, setSeccion] = useRecordado('analisador_seccion', 'inicio')
+  const seccion = seccionGuardada || 'inicio'
+  const esHerramienta = seccion in HERRAMIENTAS
+  const botonActivo = esHerramienta ? 'inicio' : seccion
   const [novedades, setNovedades] = useState(null) // null | 'nueva' | 'historial'
 
   // Versión nueva → se muestra sola lo que cambió (una vez por dispositivo).
@@ -74,11 +83,11 @@ export default function Inicio() {
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-4 space-y-4">
-        <div className="grid grid-cols-5 gap-1 sm:gap-1.5" data-secciones-tarjeta>
+        <div className="grid grid-cols-3 gap-1 sm:gap-1.5" data-secciones-tarjeta>
           {BOTONES_SECCION.map(b => (
-            <button key={b.id} onClick={() => setSeccion(b.id)} aria-pressed={seccion === b.id}
+            <button key={b.id} onClick={() => setSeccion(b.id)} aria-pressed={botonActivo === b.id}
                     className={`py-2 px-0.5 rounded-xl flex flex-col items-center gap-0.5 font-semibold transition-colors min-w-0 ${
-                      seccion === b.id ? b.on : 'bg-white text-gray-600 border border-gray-200'}`}>
+                      botonActivo === b.id ? b.on : 'bg-white text-gray-600 border border-gray-200'}`}>
               <span className="text-cuerpo leading-none">{b.icono}</span>
               <span className="text-nota truncate max-w-full">{b.label}</span>
             </button>
@@ -87,10 +96,22 @@ export default function Inicio() {
         {seccion === 'tarjetas' && (
           <div className="flex justify-end"><BotonOcultarMontos /></div>
         )}
+        {esHerramienta && (
+          <div className="flex items-center justify-between gap-2">
+            <button onClick={() => setSeccion('inicio')} data-volver-inicio
+                    className="py-2 text-aux font-semibold text-brand-700 hover:text-brand-800">← Inicio</button>
+            <span className="text-aux font-semibold text-gray-700 truncate">{HERRAMIENTAS[seccion]}</span>
+          </div>
+        )}
+        {seccion === 'inicio' && (
+          <Suspense fallback={<Girando />}>
+            <PanelInicio onIr={setSeccion} onNuevaTarjeta={() => setCreando(true)} />
+          </Suspense>
+        )}
         {seccion === 'decidir' && <Suspense fallback={<Girando />}><DecidirTarjetas /></Suspense>}
-        {seccion === 'tarjetas' && <TarjetasSuite />}
-        {seccion === 'movimientos' && <MovimientosTarjeta />}
-        {seccion === 'panorama' && <PanoramaTarjetas />}
+        {seccion === 'tarjetas' && <Suspense fallback={<Girando />}><TarjetasSuite /></Suspense>}
+        {seccion === 'movimientos' && <Suspense fallback={<Girando />}><MovimientosTarjeta /></Suspense>}
+        {seccion === 'panorama' && <Suspense fallback={<Girando />}><PanoramaTarjetas /></Suspense>}
         {seccion === 'unpago' && <Suspense fallback={<Girando />}><EvolucionUnPago /></Suspense>}
         <Pie />
       </main>
