@@ -3,6 +3,7 @@
 // v3.28.0: 🧠 EL RESUMEN EJECUTIVO DE UNA TARJETA, EN PAPEL.
 // Traduce `lecturaDeTarjetas` (la MISMA lectura que el modal) a bloques del
 // motor. No calcula nada.
+import { SIN_PAGOS } from '../../informes/ejecutivoTarjeta'
 import { informe as portada, kpis, seccion, barras, tabla, filas, nota, destacado } from '../definicion'
 import { formatMonto } from '../../dinero'
 import { fechaAR, hoyISO } from '../../fechas'
@@ -25,8 +26,15 @@ export function resumenTarjetaPDF(l, { hogar = '' } = {}) {
   b.push(filas(lista(l.diagnostico).map(d => ({ label: d.texto, valor: '', tono: TONO[d.tono] || 'neutro' })), { titulo: 'En pocas palabras' }))
   b.push(kpis([
     { label: 'Total del resumen', valor: money(r.total) },
-    { label: 'Pagado', valor: money(r.pagado), tono: 'positivo', detalle: r.minimo > 0 ? `mínimo ${money(r.minimo)}` : '' },
-    { label: 'Falta pagar', valor: money(r.falta), tono: r.falta > 0 ? 'negativo' : 'positivo', detalle: r.vence ? `vence ${dm(r.vence)}` : '' },
+    // Analisador: sin pagos registrados → cuándo vence y el mínimo, en vez de "Pagado / Falta pagar"
+    ...(SIN_PAGOS ? [
+      { label: r.diasParaVencer != null && r.diasParaVencer < 0 ? 'Venció' : 'Vence', valor: r.vence ? dm(r.vence) : '—', tono: 'neutro',
+        detalle: r.diasParaVencer != null && r.diasParaVencer >= 0 ? `en ${r.diasParaVencer} días` : '' },
+      { label: 'Pago mínimo', valor: r.minimo > 0 ? money(r.minimo) : '—', tono: 'neutro', detalle: '' },
+    ] : [
+      { label: 'Pagado', valor: money(r.pagado), tono: 'positivo', detalle: r.minimo > 0 ? `mínimo ${money(r.minimo)}` : '' },
+      { label: 'Falta pagar', valor: money(r.falta), tono: r.falta > 0 ? 'negativo' : 'positivo', detalle: r.vence ? `vence ${dm(r.vence)}` : '' },
+    ]),
     { label: 'Deuda (con cuotas futuras)', valor: money(l.deuda.total), tono: 'negativo' },
     { label: 'Disponible del límite', valor: l.disponible != null ? money(l.disponible) : 'sin límite', detalle: l.utilizacion != null ? `usa el ${l.utilizacion}%` : '' },
     { label: 'Costo financiero del resumen', valor: money(l.costoTotal), tono: l.costoTotal > 0 ? 'atencion' : 'neutro' },
@@ -65,7 +73,7 @@ export function resumenTarjetaPDF(l, { hogar = '' } = {}) {
       columnas: [{ label: 'Plan', peso: 2.6 }, { label: 'Cuotas', peso: 0.9 }, { label: 'Quedan', peso: 0.9 }, { label: 'Termina', peso: 1.4 }, { label: 'Restante', peso: 1.3, align: 'right' }, { label: 'Interés', peso: 1.2, align: 'right' }],
       filas: l.flex.planes.map(f => [f.nombre, String(f.cuotas), String(f.cuotasRestantes), mesLabelKey(f.ultima), money(f.restante), f.interes != null ? money(f.interes) : 'sin declarar']) }))
   }
-  if (lista(l.puntualidad).some(p => p.estado !== 'sinConsumos')) {
+  if (!SIN_PAGOS && lista(l.puntualidad).some(p => p.estado !== 'sinConsumos')) {
     b.push(tabla({ titulo: '¿Se pagó a tiempo?', compacta: true,
       columnas: [{ label: 'Resumen', peso: 1.6 }, { label: 'Vence', peso: 0.9 }, { label: 'Cubierto', peso: 0.9 }, { label: 'Estado', peso: 1.3 }, { label: 'Pagado', peso: 1.3, align: 'right' }, { label: 'Punitorios después', peso: 1.3, align: 'right' }],
       filas: l.puntualidad.filter(p => p.estado !== 'sinConsumos').map(p => [p.label, dm(p.vence), p.fechaCubierto ? dm(p.fechaCubierto) : '—',

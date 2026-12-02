@@ -163,13 +163,13 @@ export default function TableroTarjetas({ onIr }) {
   return (
     <div className="space-y-3">
       {/* ── 1 · Lo que hay que pagar este mes ── */}
-      <Dato titulo="💳 Compromiso del mes" valor={fmt(esteMes)}
+      <Dato titulo="💳 A pagar este mes" valor={fmt(esteMes)}
             color={sobreTecho ? 'text-rose-700' : 'text-gray-900'}>
         <p className="text-aux text-gray-600 leading-relaxed">
           {compromisoMes.saldado > 0
             ? <>Lo que <strong>todavía falta</strong> poner: de {fmt(compromisoMes.total)} que
                 vencieron, ya saldaste {fmt(compromisoMes.saldado)}.</>
-            : 'Lo que todavía falta poner este mes.'}
+            : 'Lo que vence este mes, entre todas tus tarjetas.'}   {/* Analisador: sin pagos registrados */}
         </p>
         {sobreTecho && (
           <p className="text-aux text-rose-700 mt-0.5 leading-relaxed">

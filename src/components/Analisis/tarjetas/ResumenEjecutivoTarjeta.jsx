@@ -10,7 +10,7 @@
 import { useMemo, useState, useEffect } from 'react'
 import { formatMonto } from '../../../utils/dinero'
 import { fechaAR } from '../../../utils/fechas'
-import { lecturaDeTarjetas, ESTADOS_RESUMEN } from '../../../utils/informes/ejecutivoTarjeta'
+import { lecturaDeTarjetas, ESTADOS_RESUMEN, SIN_PAGOS } from '../../../utils/informes/ejecutivoTarjeta'
 import { serieIngresosGastos } from '../../../utils/informes/ejecutivo'
 import { claseDeGasto } from '../../../utils/informes/indicadores'
 import { TIPOS_COSTO_FINANCIERO } from '../../../utils/informes/tarjetasInforme'
@@ -134,6 +134,19 @@ export function VistaEjecutivaTarjeta({ l, todoAbierto = false, onMes = null, on
             <p className="text-xl font-bold tabular-nums text-gray-900">{money(r.total)}</p>
             <Variacion cmp={r.cmp} money={money} alReves />
           </div>
+          {/* Analisador: sin pagos registrados no hay "Pagado / Falta pagar": cuándo vence y el mínimo */}
+          {SIN_PAGOS ? (<>
+            <div className="rounded-xl bg-gray-50 p-2.5" data-kpi="vence">
+              <p className="text-nota text-gray-600">{r.diasParaVencer != null && r.diasParaVencer < 0 ? 'Venció' : 'Vence'}</p>
+              <p className="text-xl font-bold tabular-nums text-gray-900">{r.vence ? fechaCorta(r.vence) : '—'}</p>
+              {r.diasParaVencer != null && r.diasParaVencer >= 0 && <span className="text-nota text-gray-500">en {r.diasParaVencer} días</span>}
+            </div>
+            <div className="rounded-xl bg-gray-50 p-2.5" data-kpi="minimo">
+              <p className="text-nota text-gray-600">Pago mínimo</p>
+              <p className="text-xl font-bold tabular-nums text-gray-900">{r.minimo > 0 ? money(r.minimo) : '—'}</p>
+              {!(r.minimo > 0) && <span className="text-nota text-gray-500">se carga al importar el resumen</span>}
+            </div>
+          </>) : (<>
           <div className="rounded-xl bg-gray-50 p-2.5" data-kpi="pagado">
             <p className="text-nota text-gray-600">Pagado</p>
             <p className="text-xl font-bold tabular-nums text-emerald-700">{money(r.pagado)}</p>
@@ -144,6 +157,7 @@ export function VistaEjecutivaTarjeta({ l, todoAbierto = false, onMes = null, on
             <p className={`text-xl font-bold tabular-nums ${r.falta > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>{money(r.falta)}</p>
             {r.vence && r.falta > 0 && <span className="text-nota text-gray-500">vence {fechaCorta(r.vence)}{r.diasParaVencer != null && r.diasParaVencer >= 0 ? ` (en ${r.diasParaVencer} días)` : ''}</span>}
           </div>
+          </>)}
         </div>
         {l.pctIngreso != null && (
           <p className="text-nota text-gray-600 mt-2" data-pct-ingreso>
@@ -323,7 +337,7 @@ export function VistaEjecutivaTarjeta({ l, todoAbierto = false, onMes = null, on
         </Capitulo>
       )}
 
-      {l.puntualidad?.length > 0 && (
+      {!SIN_PAGOS && l.puntualidad?.length > 0 && (
         <Capitulo id="puntualidad" icono="⏰" titulo="¿Se pagó a tiempo?" abierto={!!abiertos.puntualidad} onAlternar={alternar}
                   resumen={(() => { const t = l.puntualidad.filter(p => p.estado === 'tarde' || p.estado === 'noCubierto').length; return t ? `${t} de los últimos resúmenes, tarde o sin cubrir` : 'Los últimos resúmenes, a tiempo' })()}>
           <p className="text-aux text-gray-600 mb-1">Cuándo se cubrió cada resumen (el mínimo, o el total si no hay mínimo cargado) contra su vencimiento.</p>

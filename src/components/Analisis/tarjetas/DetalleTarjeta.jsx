@@ -224,6 +224,58 @@ export function ModalElegirResumen({ comp, tarjeta, fmt = (v) => String(v), onEl
   )
 }
 
+// Analisador: el estado de la compra, sin botones (en la vista simple las acciones están en el ⚙️)
+function SellosDelRenglon({ comp }) {
+  const movida = comp.pasa_al_siguiente || comp.vuelve_al_anterior
+  if (!comp.controlado && !movida) return null
+  return (
+    <div className="flex flex-wrap gap-1 mt-1" data-sellos-renglon>
+      {comp.controlado && <span className="text-nota font-semibold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">✅ controlada</span>}
+      {movida && <span className="text-nota font-semibold px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700">📅 cambiada de resumen</span>}
+    </div>
+  )
+}
+
+// Analisador: UN ⚙️ por renglón; abre `MenuDelRenglon`
+function BotonMenuRenglon({ comp, onAbrir, ocupado }) {
+  return (
+    <div className="flex justify-end flex-shrink-0">
+      <button onClick={(e) => { e.stopPropagation(); onAbrir(comp) }} disabled={ocupado} data-menu-renglon
+              className={`${BOTON} ${APAGADO} hover:text-gray-800 px-2.5`} title="Qué querés hacer con esta compra" aria-label="Acciones">
+        {ocupado ? '…' : '⚙️'}
+      </button>
+    </div>
+  )
+}
+
+/** Analisador: lo que antes eran seis botones por renglón, en un menú. */
+export function MenuDelRenglon({ comp, onCerrar, onVer, onEditar, onEliminar, onCambiarResumen, onControlar }) {
+  const hacer = (fn) => () => { onCerrar(); fn?.(comp) }
+  const opciones = [
+    { id: 'ver', icono: '🔍', label: 'Ver la compra', ayuda: 'La ficha: fecha, comercio, categoría y en qué resumen cae', fn: onVer },
+    { id: 'editar', icono: '✏️', label: 'Editar', ayuda: 'Monto, cuotas, fecha o comercio', fn: onEditar },
+    { id: 'resumen', icono: '📅', label: 'Cambiar de resumen', ayuda: 'Si el banco la cobró en el resumen anterior o en el siguiente', fn: onCambiarResumen },
+    { id: 'controlar', icono: '✅', label: comp.controlado ? 'Desmarcar "controlada"' : 'Marcar como controlada', ayuda: 'Para ir tildando contra el resumen del banco', fn: onControlar },
+    { id: 'eliminar', icono: '🗑️', label: 'Eliminar', ayuda: 'Borra esta compra (con todas sus cuotas)', fn: onEliminar, peligro: true },
+  ].filter(o => o.fn)
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4" style={{ background: 'rgba(0,0,0,0.45)' }}
+         onClick={onCerrar}>
+      <div className="w-full sm:max-w-sm bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-3 space-y-1" onClick={(e) => e.stopPropagation()} data-opciones-renglon>
+        <p className="px-2 pt-1 pb-2 text-aux font-semibold text-gray-900 truncate">{comp.nombre_real || comp.receptor || 'Compra'}</p>
+        {opciones.map(o => (
+          <button key={o.id} onClick={hacer(o.fn)} data-opcion={o.id}
+                  className={`w-full text-left rounded-xl px-3 py-2.5 ${o.peligro ? 'hover:bg-rose-50' : 'hover:bg-gray-50'}`}>
+            <span className={`block text-cuerpo font-medium ${o.peligro ? 'text-rose-700' : 'text-gray-900'}`}>{o.icono} {o.label}</span>
+            <span className="block text-nota text-gray-500">{o.ayuda}</span>
+          </button>
+        ))}
+        <button onClick={onCerrar} className="w-full py-2.5 text-aux font-semibold text-gray-500">Cancelar</button>
+      </div>
+    </div>
+  )
+}
+
 // Analisador: en la vista simple, la caja del total con "de qué está hecho" y la comparación contra los
 // meses anteriores queda PLEGADA (es análisis, no algo de todos los días). Fuera de ella, igual que siempre.
 function PlegadoSiSimple({ simple, children }) {
@@ -281,18 +333,24 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
   // v2.525.0: las botoneras viven a nivel de módulo (abajo de los imports).
   // Definidas acá adentro se volvían a crear en cada render del detalle, y
   // React desmontaba y remontaba los botones cada vez.
-  const Controles = ({ comp }) => (
+  // Analisador: en la vista simple, los seis botones del renglón son UN ⚙️ (el menú vive acá, en
+  // `menuDe`, para que no se cierre solo cuando la lista se vuelve a dibujar); abajo del nombre queda
+  // solo un sello si la compra está controlada o cambiada de resumen.
+  const Controles = ({ comp }) => simple ? <SellosDelRenglon comp={comp} /> : (
     <AccionesDeControl comp={comp}
                        guardandoControl={guardandoControl} onControlar={toggleControlado}
                        guardandoCorrimiento={guardandoCorrimiento} onCorrer={setEligiendoResumen}
                        onCorrerAtras={setEligiendoResumen}
                        onVer={setViendo} />
   )
-  const Edicion = ({ comp }) => (
+  const Edicion = ({ comp }) => simple ? (
+    <BotonMenuRenglon comp={comp} onAbrir={setMenuDe} ocupado={guardandoControl === comp.id || guardandoCorrimiento === comp.id} />
+  ) : (
     <AccionesDeEdicion comp={comp} onEditar={onEditarGasto} onEliminar={onEliminarGasto} />
   )
   // v2.50.0: solo 2 vistas — 📅 Resumen (navegable) y 🧾 Movimientos
   const [tab,       setTab      ] = useState(tabInicial) // 'mes' | 'todos'
+  const [menuDe, setMenuDe] = useState(null)   // Analisador: el renglón con el menú ⚙️ abierto
   const [filtroCuotas, setFiltroCuotas] = useState(filtroInicial) // 'todas' | 'cuotas' | 'unpago' | 'ultima'
   const [verPorPlan, setVerPorPlan] = useState(false) // v2.308.0: subdivisión por plan de cuotas
   const [mesOffset, setMesOffset] = useState(mesInicial)
@@ -1318,6 +1376,11 @@ export default function DetalleTarjeta({ tarjeta, comprobantes, fmt, esImportado
 
       {/* v2.49.0: resumen cronológico completo — gastos y pagos mezclados,
           ordenados por fecha y hora, con plan, valor de cuota, total y descripción */}
+      {menuDe && (
+        <MenuDelRenglon comp={(comprobantes || []).find(c => c.id === menuDe.id) || menuDe} onCerrar={() => setMenuDe(null)}
+                        onVer={setViendo} onEditar={onEditarGasto} onEliminar={onEliminarGasto}
+                        onCambiarResumen={setEligiendoResumen} onControlar={toggleControlado} />
+      )}
       {simple && tab === 'mes' && (
         <button onClick={() => setTab('todos')} data-todos-los-movimientos
                 className="w-full py-2 rounded-xl border border-gray-200 bg-white text-aux font-semibold text-gray-700 hover:border-brand-300">

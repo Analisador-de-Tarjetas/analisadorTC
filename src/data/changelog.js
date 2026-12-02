@@ -5,6 +5,17 @@
 
 export const CHANGELOG = [
   {
+    version: '0.17.0',
+    fecha: '2026-12-02',
+    titulo: '🧠 El Resumen ejecutivo habla de análisis, no de pagos · ⚙️ un botón por compra',
+    cambios: [
+      { tipo: 'fix', texto: '🧠 El Resumen ejecutivo ya no dice "Pagado", "Falta pagar" ni "del resumen anterior quedaron $X sin pagar": acá no se registran pagos, así que no puede saberlo. Ahora dice cuánto es el resumen, cuándo vence y el pago mínimo.' },
+      { tipo: 'fix', texto: '🚦 La situación de la tarjeta se calcula con lo que dice el resumen del banco (intereses, mora, FLEX, límite), no con pagos que no se cargan. Se fue el capítulo "¿Se pagó a tiempo?". Lo mismo en el PDF.' },
+      { tipo: 'mejora', texto: '⚙️ Cada compra tiene un solo botón ⚙️ con todo lo que podés hacer: ver, editar, cambiar de resumen, marcar como controlada o eliminar. Si está controlada o cambiada de resumen, lo dice un sello chico.' },
+      { tipo: 'mejora', texto: '📊 En Estado, "A pagar este mes: lo que vence este mes, entre todas tus tarjetas".' },
+    ],
+  },
+  {
     version: '0.16.0',
     fecha: '2026-12-02',
     titulo: '🧘 La vista de una tarjeta, tranquila',

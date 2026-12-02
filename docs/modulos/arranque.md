@@ -127,5 +127,11 @@ anual, grupos de tarjetas.
   la de la cabecera), sin chips de Tipo (filtra la composición de `CuerpoTarjeta`, que con `detalleDe` no se
   pliega), total en una línea (`data-filtro-simple`), la caja "de qué está hecho" en `PlegadoSiSimple`, sin las
   comparaciones por plan, "Todos los movimientos" al pie y el Resumen ejecutivo al final.
+- 🧠 Resumen ejecutivo sin pagos (v0.17.0): `SIN_PAGOS` en `utils/informes/ejecutivoTarjeta.js` — no evalúa las
+  reglas de pagos (`REGLAS_DE_PAGOS`: impago, parcial, anteriorParcial, atraso, dolares), estados "Cerrado, por
+  vencer" / "Ya venció", diagnóstico "es de $X y vence el…", plan "Tenés que pagar…"; la pantalla y el PDF
+  muestran Vence / Pago mínimo en vez de Pagado / Falta pagar y no muestran la puntualidad. Test del Gestor ajustado.
+- ⚙️ Renglón (v0.17.0, `DetalleTarjeta` con `simple`): `BotonMenuRenglon` → `MenuDelRenglon` (estado `menuDe` en el
+  detalle, para que no se cierre al redibujar) + `SellosDelRenglon` en lugar de `AccionesDeControl`.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

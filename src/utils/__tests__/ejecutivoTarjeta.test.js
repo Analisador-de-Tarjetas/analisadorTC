@@ -42,10 +42,17 @@ describe('🧠 el resumen de la tarjeta, por su cierre', () => {
   it('el costo financiero por clase: intereses ≠ comisión', () => {
     expect(r.costos).toEqual(expect.arrayContaining([{ id: 'interes_financiacion', monto: 12000 }, { id: 'comision', monto: 3000 }]))
   })
-  it('🚦 reglas: anterior pagado a medias + intereses → amarillo, con sus motivos', () => {
-    expect(r.situacion.reglas.map(x => x.id)).toEqual(REGLAS_TARJETA.map(x => x.id))
+  // Analisador: sin pagos registrados, las reglas que salen de "lo pagado" no se evalúan (SIN_PAGOS)
+  it('🚦 reglas: intereses → amarillo; las de pagos no se evalúan', () => {
+    const DE_PAGOS = ['impago', 'parcial', 'anteriorParcial', 'atraso', 'dolares']
+    expect(r.situacion.reglas.map(x => x.id)).toEqual(REGLAS_TARJETA.map(x => x.id).filter(id => !DE_PAGOS.includes(id)))
     expect(r.situacion.color).toBe('amarillo')
-    expect(r.situacion.motivos.map(m => m.id)).toEqual(expect.arrayContaining(['anteriorParcial', 'financiacion']))
+    expect(r.situacion.motivos.map(m => m.id)).toEqual(expect.arrayContaining(['financiacion']))
+    expect(r.situacion.motivos.map(m => m.id)).not.toContain('anteriorParcial')
+  })
+  it('sin "pagado", "faltan" ni "sin pagar" en el diagnóstico', () => {
+    const textos = [...r.diagnostico.map(d => d.texto), ...r.situacion.motivos.map(m => m.texto)].join(' ')
+    expect(textos).not.toMatch(/pagado|faltan|sin pagar|se pagaron/i)
   })
   it('cuánto cuesta pagar solo el mínimo (Costo de tarjeta), con la tasa cargada', () => {
     expect(r.costoMinimo.costo).toBeGreaterThan(0)
@@ -55,8 +62,9 @@ describe('🧠 el resumen de la tarjeta, por su cierre', () => {
     expect(r.deuda.total).toBe(Math.round(deudaPorCuotas(VISA, COMPS, '2026-11').total * 100) / 100)
     expect(r.libera[0]).toMatchObject({ mes: '2027-05', monto: 100000, planes: 1 })
   })
-  it('plan de acción: pagar el total con su vencimiento, separar el próximo', () => {
-    expect(r.plan[0]).toMatchObject({ tipo: 'pagar', cuando: '2026-12-05', importe: r.resumen.falta })
+  it('plan de acción: tenés que pagar el resumen con su vencimiento, separar el próximo', () => {
+    expect(r.plan[0]).toMatchObject({ tipo: 'pagar', cuando: '2026-12-05', importe: r.resumen.total })
+    expect(r.plan[0].accion).toMatch(/^Tenés que pagar/)
     expect(r.plan.some(p => p.tipo === 'separar')).toBe(true)
   })
   it('✅ todos los controles cierran contra la pantalla', () => {
@@ -109,8 +117,8 @@ describe('🍊 FLEX, ⏰ puntualidad, 💸 el año y 📉 el fin de la deuda', (
   it('⏰ el resumen de octubre se cubrió 2 días tarde y el siguiente trajo punitorios', () => {
     const oct = r.puntualidad.find(p => p.mes === '2026-10')
     expect(oct).toMatchObject({ estado: 'tarde', atraso: 2, fechaCubierto: '2026-10-12', punitoriosDespues: 8000 })
-    const rec = r.recomendaciones.find(x => x.id === 'atraso')
-    expect(rec.evidencia).toMatch(/2 día\(s\) después del vencimiento → \$8000 de punitorios/)
+    // Analisador: sin pagos registrados no se recomienda nada por atrasos (SIN_PAGOS)
+    expect(r.recomendaciones.find(x => x.id === 'atraso')).toBeUndefined()
   })
   it('💸 el costo de los últimos 12 resúmenes, por clase', () => {
     expect(r.anual.meses).toHaveLength(12)

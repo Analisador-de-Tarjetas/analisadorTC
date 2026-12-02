@@ -36,6 +36,14 @@ const num = (v) => Number(v) || 0
 const r2 = (n) => Math.round(num(n) * 100) / 100
 const lista = (v) => (Array.isArray(v) ? v : [])
 const sumar = (xs, f) => r2(lista(xs).reduce((s, x) => s + num(f(x)), 0))
+// Analisador: acá NO se registran pagos (la app analiza lo que se carga; ver utils/saldoTarjeta →
+// impagoQuePasaAlProximo). Todo lo que en el Gestor salía de "lo pagado" —vencido sin cubrir el mínimo,
+// pagado a medias, el resumen anterior sin pagar, pagos fuera de término, dólares vencidos sin pagar,
+// "Pagado / Falta pagar"— acá no se evalúa ni se dice: sería decirle a alguien que debe lo que pagó.
+// Lo que sale del propio resumen del banco (intereses, mora, FLEX, límite) sigue igual.
+export const SIN_PAGOS = true
+const REGLAS_DE_PAGOS = new Set(['impago', 'parcial', 'anteriorParcial', 'atraso', 'dolares'])
+
 const PRIORIDAD_REC = { impago: 1, mora: 2, atraso: 3, flexEncadenado: 4, minimo: 5, financiacion: 6, limite: 7, arrastre: 8, comisiones: 9, sube: 10 }
 const fechaDM = (f) => (f ? f.split('-').reverse().slice(0, 2).join('/') : '')
 const diasEntre = (a, b) => Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 86400000)
@@ -64,7 +72,7 @@ export const REGLAS_TARJETA = [
 
 const estadoDelResumen = ({ total, falta, cierre, vence, hoy }) => {
   if (!(total > 0)) return 'sinConsumos'
-  if (falta <= 0.009) return 'pagado'
+  if (!SIN_PAGOS && falta <= 0.009) return 'pagado'
   if (cierre && hoy <= cierre) return 'abierto'
   if (vence && hoy > vence) return 'vencido'
   return 'aPagar'
@@ -73,8 +81,8 @@ export const ESTADOS_RESUMEN = {
   sinConsumos: { label: 'Sin consumos', tono: 'gray' },
   pagado: { label: 'Pagado', tono: 'emerald' },
   abierto: { label: 'Todavía no cerró', tono: 'blue' },
-  aPagar: { label: 'Cerrado, a pagar', tono: 'amber' },
-  vencido: { label: 'Vencido', tono: 'rose' },
+  aPagar: { label: SIN_PAGOS ? 'Cerrado, por vencer' : 'Cerrado, a pagar', tono: 'amber' },
+  vencido: SIN_PAGOS ? { label: 'Ya venció', tono: 'gray' } : { label: 'Vencido', tono: 'rose' },
 }
 
 /** Los números de UNA tarjeta para el resumen de `mes`. */
@@ -245,10 +253,11 @@ function semaforoTarjeta(x, { ingresoMensual = null, fmt }) {
     flexEncadenado: () => ({ cumple: num(x.flex?.encadenados) > 0, valor: String(x.flex?.encadenados || 0),
       texto: `${x.flex?.encadenados} plan(es) FLEX se tomaron mientras otro seguía activo: cada FLEX nuevo se suma a las cuotas de los anteriores.` }),
   }
-  const reglas = REGLAS_TARJETA.map(r => { const e = ev[r.id](); return { ...r, evaluable: !!e, cumple: !!e?.cumple, valor: e ? e.valor : 'sin dato', texto: e?.texto || '' } })
+  const reglas = REGLAS_TARJETA.filter(r => !(SIN_PAGOS && REGLAS_DE_PAGOS.has(r.id)))
+    .map(r => { const e = ev[r.id](); return { ...r, evaluable: !!e, cumple: !!e?.cumple, valor: e ? e.valor : 'sin dato', texto: e?.texto || '' } })
   const motivos = reglas.filter(r => r.cumple).map(r => ({ id: r.id, color: r.color, texto: r.texto }))
   const color = motivos.some(m => m.color === 'rojo') ? 'rojo' : motivos.length ? 'amarillo' : 'verde'
-  if (!motivos.length) motivos.push({ id: 'enOrden', color: 'verde', texto: 'Sin intereses, sin atrasos y con margen en el límite.' })
+  if (!motivos.length) motivos.push({ id: 'enOrden', color: 'verde', texto: SIN_PAGOS ? 'Sin intereses ni cargos de financiación y con margen en el límite.' : 'Sin intereses, sin atrasos y con margen en el límite.' })
   return { ...SEMAFORO_TARJETA[color], color, motivos, reglas }
 }
 
@@ -367,6 +376,9 @@ export function lecturaDeTarjetas({ tarjetas = [], comprobantes = [], mes = null
     x.estado === 'sinConsumos' ? `El resumen de ${label} no tiene consumos.`
     : x.estado === 'pagado' ? `El resumen de ${label} (${fmt(x.total)}) está pagado.`
     : x.estado === 'abierto' ? `El resumen de ${label} todavía no cerró: por ahora suma ${fmt(x.total)}${x.varias ? '' : ` (cierra el ${x.cierre.split('-').reverse().slice(0, 2).join('/')})`}.`
+    : SIN_PAGOS ? (x.estado === 'vencido'
+        ? `El resumen de ${label} fue de ${fmt(x.total)} y venció el ${vto}.`
+        : `El resumen de ${label} es de ${fmt(x.total)} y vence el ${vto}${x.diasParaVencer != null ? ` (en ${x.diasParaVencer} días)` : ''}${x.minimo > 0 ? `. Pago mínimo: ${fmt(x.minimo)}` : ''}.`)
     : x.estado === 'vencido' ? `El resumen de ${label} venció el ${vto} y faltan ${fmt(x.falta)} de ${fmt(x.total)}.`
     : `El resumen de ${label} es de ${fmt(x.total)}: pagado ${fmt(x.pagado)}, faltan ${fmt(x.falta)}; vence el ${vto}${x.diasParaVencer != null ? ` (en ${x.diasParaVencer} días)` : ''}.` })
   if (x.composicion.bruto > 0) {
@@ -411,7 +423,7 @@ export function lecturaDeTarjetas({ tarjetas = [], comprobantes = [], mes = null
     evidencia: reg('arrastre').texto, accion: 'Antes de sumar cuotas nuevas, mirar cuándo terminan las que hay: cada plan nuevo se suma a este piso.', impacto: libera[0] ? `Baja ${fmt(libera[0].monto)} en ${libera[0].label}` : null, horizonte: 'Próximos meses' })
   // v3.26.0: ⏰ pagos fuera de término y 🍊 FLEX
   const tarde = lista(x.puntualidad).filter(p => p.estado === 'tarde')
-  if (tarde.length) {
+  if (!SIN_PAGOS && tarde.length) {
     const ult = tarde[tarde.length - 1]
     recs.push({ id: 'atraso', tono: 'amber', problema: 'Hubo pagos fuera de término',
       evidencia: `${tarde.map(p => `${p.label}${p.tarjeta ? ` (${p.tarjeta})` : ''}: se cubrió el ${fechaDM(p.fechaCubierto)}, ${p.atraso} día(s) después del vencimiento${p.punitoriosDespues > 0 ? ` → ${fmt(p.punitoriosDespues)} de punitorios en el resumen siguiente` : ''}`).join('; ')}.`,
@@ -429,9 +441,15 @@ export function lecturaDeTarjetas({ tarjetas = [], comprobantes = [], mes = null
 
   // ── Plan de acción (concreto) ──
   const plan = []
+  if (SIN_PAGOS) {
+    // solo el resumen que todavía no venció: "tenés que pagar tanto, antes de tal día"
+    ;(x.porTarjeta || [x]).filter(t => t.total > 0 && t.estado === 'aPagar').forEach(t => plan.push({ prioridad: 2, tipo: 'pagar',
+      accion: `Tenés que pagar el resumen${x.varias ? ` de ${t.nombre}` : ''}${t.minimo > 0 ? ` (mínimo ${fmt(t.minimo)})` : ''}`, importe: t.total, cuando: t.vence }))
+  } else {
   const tarjetasConFalta = (x.porTarjeta || [x]).filter(t => t.falta > 0 && t.estado !== 'abierto')
   tarjetasConFalta.forEach(t => plan.push({ prioridad: t.estado === 'vencido' ? 1 : 2, tipo: 'pagar',
     accion: `Pagar el total del resumen${x.varias ? ` de ${t.nombre}` : ''}${t.minimo > 0 ? ` (mínimo ${fmt(t.minimo)})` : ''}`, importe: t.falta, cuando: t.estado === 'vencido' ? 'ya' : t.vence }))
+  }
   ;(x.dolares?.aPagar || []).forEach(a => plan.push({ prioridad: 3, tipo: 'pagar', accion: `Pagar en dólares el resumen de ${mesLabelKey(a.mes)}${a.tarjeta ? ` (${a.tarjeta})` : ''} para no pagar conversión ni percepción`,
     importe: a.pendiente, moneda: 'USD', cuando: a.vence }))
   ;(x.porTarjeta || [x]).filter(t => t.estado !== 'sinConsumos' && t.estado !== 'pagado' && t.minimo <= 0 && t.estado !== 'abierto')
