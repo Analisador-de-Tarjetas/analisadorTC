@@ -5,6 +5,15 @@
 
 export const CHANGELOG = [
   {
+    version: '0.15.1',
+    fecha: '2026-12-02',
+    titulo: '🎉 Aviso de versión nueva',
+    cambios: [
+      { tipo: 'feat', texto: '🎉 Cuando sale una versión nueva y tenés la app abierta, aparece abajo "Hay una versión nueva" con un botón grande: 🔄 Actualizar ahora.' },
+      { tipo: 'feat', texto: '✅ Si al abrir la app ya hay una versión nueva, se actualiza sola y te avisa "Se actualizó sola".' },
+    ],
+  },
+  {
     version: '0.15.0',
     fecha: '2026-12-02',
     titulo: '➕ Agregar tarjeta · ✏️ Editarla · 🧹 Vaciarla o eliminarla',

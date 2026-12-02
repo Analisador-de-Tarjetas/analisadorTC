@@ -119,5 +119,8 @@ anual, grupos de tarjetas.
   `ModalEditarCuenta`). ⋯ Más de cada tarjeta: ✏️ Editar (`editandoTarjeta` → ModalEditarCuenta, sin su botón
   Eliminar, que dejaba compras huérfanas), 🧹 Vaciar y 🗑️ Eliminar (`services/vaciarTarjeta.js`: borra los
   comprobantes con la tarjeta de origen o destino, sus análisis y los campos por mes `CAMPOS_DE_DATOS`).
+- 🎉 Aviso de versión (v0.15.1): `components/UI/AvisoVersion.jsx` y `utils/versionApp.js` del Gestor (con su
+  test); `vite.config.js` escribe `version.json` en cada build. Mira al abrir, cada hora y al volver a la
+  app. Cambios: abajo de todo (sin barra de navegación) y botón "🔄 Actualizar ahora" de ancho completo.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.

@@ -11,6 +11,7 @@ import { CierresProvider }    from './context/CierresContext'
 import { EventosProvider }    from './context/EventosContext'
 import { DeudasProvider }     from './context/DeudasContext'
 import Dialogos from './components/UI/Dialogos'
+import AvisoVersion from './components/UI/AvisoVersion'
 import App from './App'
 import './index.css'
 
@@ -29,6 +30,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                     <DeudasProvider>
                     <EventosProvider>
                       <Dialogos />
+                      <AvisoVersion />
                       <App />
                     </EventosProvider>
                     </DeudasProvider>
