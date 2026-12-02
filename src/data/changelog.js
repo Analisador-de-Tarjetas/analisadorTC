@@ -5,6 +5,16 @@
 
 export const CHANGELOG = [
   {
+    version: '0.12.0',
+    fecha: '2026-12-02',
+    titulo: '📈 Tus cuotas contra la inflación · 🔁 Suscripciones y aumentos',
+    cambios: [
+      { tipo: 'feat', texto: '📈 En el Inicio: cuánto te falta pagar en cuotas y cuánto vale eso en pesos de hoy. "La inflación te ahorra $X". Y cada plan, cuánto vale en pesos del mes en que compraste.' },
+      { tipo: 'feat', texto: '📊 Con la inflación del INDEC (se trae sola) y, para los meses que todavía no pasaron, el promedio de los últimos 3 meses publicados: la app te dice cuál usa.' },
+      { tipo: 'feat', texto: '🔁 Suscripciones y débitos: lo que te cobran todos los meses (y servicios como Netflix o Spotify), cuánto suman y cuáles subieron, con el porcentaje.' },
+    ],
+  },
+  {
     version: '0.11.1',
     fecha: '2026-12-02',
     titulo: '🔒 Limpieza de datos de ejemplo',

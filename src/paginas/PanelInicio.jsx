@@ -11,6 +11,11 @@ import { formatMonto } from '../utils/dinero'
 import { mesLabel } from '../utils/tarjetas'
 import { mesCortoKey } from '../utils/fechasMes'
 import { panelDelMes } from '../utils/panelInicio'
+import { cuotasContraInflacion } from '../utils/cuotasInflacion'
+import { suscripcionesDe } from '../utils/suscripciones'
+import { sumarMeses } from '../utils/tarjetas'
+import { useHogar } from '../context/HogarContext'
+import { useIPCAutomatico } from '../hooks/useIPCAutomatico'
 
 const conMayuscula = (s) => { const x = String(s || ''); return x.charAt(0).toUpperCase() + x.slice(1) }
 const mesLargo = (k) => conMayuscula(mesLabel(k))
@@ -40,6 +45,13 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
   const comprobantes = dir?.comprobantes || []
   const tarjetas = useMemo(() => cuentas.filter(c => c.tipo === 'tarjeta_credito'), [cuentas])
   const p = useMemo(() => panelDelMes(tarjetas, comprobantes), [tarjetas, comprobantes])
+  // 📈 el IPC del INDEC: se completa solo (una vez por día, solo los meses que falten)
+  const { hogar } = useHogar() || {}
+  const indices = hogar?.inflacionIPC || {}
+  const mesesIPC = useMemo(() => Array.from({ length: 12 }, (_, i) => sumarMeses(p.mes, -(i + 1))), [p.mes])
+  useIPCAutomatico(mesesIPC)
+  const inf = useMemo(() => cuotasContraInflacion(tarjetas, comprobantes, indices), [tarjetas, comprobantes, indices])
+  const sus = useMemo(() => suscripcionesDe(tarjetas, comprobantes), [tarjetas, comprobantes])
   const fmt = (m) => oculto ? enmascarar(formatMonto(m, 'ARS')) : formatMonto(m, 'ARS')
   const nombreCat = (v) => categorias.find(c => c.value === v)?.label || (v === 'otro' ? '📌 Sin categoría' : v)
 
@@ -135,6 +147,37 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
         </Bloque>
       )}
 
+      {/* 📈 CUOTAS CONTRA LA INFLACIÓN */}
+      {inf.planes.length > 0 && (
+        <Bloque icono="📈" titulo="Tus cuotas contra la inflación"
+                sub={inf.sinIndices ? 'Trayendo la inflación del INDEC…' : `Con la inflación del INDEC y, para lo que viene, la de los últimos ${inf.mesesProyeccion.length} meses (${String(inf.mensualProyectada).replace('.', ',')}% por mes).`}>
+          {!inf.sinIndices && (<>
+            <div className="rounded-xl bg-emerald-50 p-3" data-inflacion-pendiente>
+              <p className="text-aux text-emerald-900">
+                Te faltan pagar <strong>{fmt(inf.pendientes.nominal)}</strong> en cuotas. En pesos de hoy son{' '}
+                <strong>{fmt(inf.pendientes.real)}</strong>:
+              </p>
+              <p className="text-titulo font-bold text-emerald-700 mt-0.5">
+                la inflación te ahorra {fmt(inf.pendientes.ahorro)} ({String(inf.pendientes.ahorroPct).replace('.', ',')}%)
+              </p>
+            </div>
+            <ul className="divide-y divide-gray-100" data-inflacion-planes>
+              {inf.planes.slice(0, 3).map(pl => (
+                <li key={pl.id} className="flex items-center justify-between gap-2 py-2">
+                  <span className="min-w-0">
+                    <span className="block text-aux font-semibold text-gray-800 truncate">{pl.nombre}</span>
+                    <span className="block text-nota text-gray-500">
+                      {pl.cuotas} cuotas · pagás {fmt(pl.monto)} · valen {fmt(pl.real)} en pesos de {mesLabel(pl.mesCompra)}
+                    </span>
+                  </span>
+                  <span className="text-aux font-bold text-emerald-700 whitespace-nowrap">−{String(pl.ahorroPct).replace('.', ',')}%</span>
+                </li>
+              ))}
+            </ul>
+          </>)}
+        </Bloque>
+      )}
+
       {/* 4. EL MEJOR DÍA PARA COMPRAR */}
       {p.mejorDia.some(m => !m.sinFechas) && (
         <Bloque icono="🗓️" titulo="El mejor día para comprar" sub="Comprando justo después del cierre, tenés más días hasta pagar.">
@@ -152,6 +195,35 @@ export default function PanelInicio({ onIr, onNuevaTarjeta, onEmpezarConPdf }) {
                     </p>
                   </>
                 )}
+              </li>
+            ))}
+          </ul>
+        </Bloque>
+      )}
+
+      {/* 🔁 SUSCRIPCIONES Y AUMENTOS */}
+      {sus.lista.length > 0 && (
+        <Bloque icono="🔁" titulo="Suscripciones y débitos"
+                sub={<>Te cobran <strong className="text-gray-800">{fmt(sus.totalMensual)}</strong> por mes en cosas que se repiten
+                  {sus.conAumento.length > 0 ? <> · <span className="text-rose-600 font-semibold">{sus.conAumento.length === 1 ? '1 subió' : `${sus.conAumento.length} subieron`}</span></> : null}</>}>
+          <ul className="divide-y divide-gray-100" data-suscripciones>
+            {sus.lista.slice(0, 6).map(x => (
+              <li key={x.clave} className="flex items-center justify-between gap-2 py-2">
+                <span className="min-w-0">
+                  <span className="block text-aux font-semibold text-gray-800 truncate">{x.nombre}</span>
+                  <span className="block text-nota text-gray-500">
+                    {x.veces > 1 ? `${x.veces} meses seguidos` : 'servicio que suele repetirse'}
+                    {x.anterior != null ? ` · antes ${fmt(x.anterior)}` : ''}
+                  </span>
+                </span>
+                <span className="text-aux font-semibold text-gray-900 tabular-nums whitespace-nowrap">
+                  {fmt(x.monto)}
+                  {x.variacionPct != null && Math.abs(x.variacionPct) >= 5 && (
+                    <span className={`ml-1.5 text-nota font-semibold ${x.variacionPct > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
+                      {x.variacionPct > 0 ? '▲' : '▼'} {Math.abs(x.variacionPct)}%
+                    </span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

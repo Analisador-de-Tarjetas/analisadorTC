@@ -93,5 +93,10 @@ anual, grupos de tarjetas.
 - 📥 Empezar con el PDF (v0.11.0): `ModalLeerResumen` sin `tarjeta` = modo empezar (tarjeta detectada,
   editable, o elegir una existente) → `crearEImportar` en `paginas/Inicio.jsx` (`useCuentas().crear`
   ahora devuelve el id) → `TarjetasSuite` recibe `importarPendiente` y abre `ModalImportarCuotas`.
+- 📈 Cuotas contra la inflación (v0.12.0): `utils/cuotasInflacion.js` (cuota / Π(1+i) con el IPC de
+  `hogar.inflacionIPC`; meses sin dato = promedio de los últimos 3 publicados, `inflacionProyectada`).
+  El IPC lo completa `useIPCAutomatico` (API pública de ArgentinaDatos, una vez por día).
+- 🔁 Suscripciones (v0.12.0): `utils/suscripciones.js` — mismo comercio (`claveDeComercio`, sin prefijos
+  DLO*/MERPAGO*) en 2+ meses, o un servicio conocido; aumento = último cobro vs el anterior. 1 pago, pesos.
 - Nombres reales de los comentarios y tests del Gestor reemplazados por genéricos (repo público).
 4. Lector de resúmenes, un banco por vez con PDFs de ejemplo.
